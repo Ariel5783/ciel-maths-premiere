@@ -1,0 +1,144 @@
+---
+import Layout from '../layouts/Layout.astro';
+const IS_PROF = import.meta.env.PUBLIC_PROF_MODE === "1";
+
+const modules = [
+  {
+    num: "01", icon: "🔀",
+    titre: "Logique et conditions",
+    href: "/logique-et-conditions/",
+    desc: "Propositions logiques, opérateurs ET/OU/NON, tables de cas, structure SI…ALORS…SINON.",
+    skills: ["ET/OU/NON","Table de cas","if/else Python","Pare-feu"],
+    color: "var(--blue)",
+    bg: "var(--blue-lt)"
+  },
+  {
+    num: "02", icon: "🔄",
+    titre: "Boucles et répétitions",
+    href: "/boucles-et-repetitions/",
+    desc: "Boucles for et while, range(), break/continue, automatisation de tâches réseau répétitives.",
+    skills: ["for/while","range()","break/continue","Ping auto"],
+    color: "var(--green)",
+    bg: "var(--green-lt)"
+  },
+  {
+    num: "03", icon: "📊",
+    titre: "Tableaux et données",
+    href: "/tableaux-et-donnees/",
+    desc: "Listes Python, dictionnaires, tableaux 2D, traitement et analyse de logs réseau.",
+    skills: ["Listes","Dictionnaires","Tableaux 2D","Logs pare-feu"],
+    color: "var(--amber)",
+    bg: "var(--amber-lt)"
+  },
+  {
+    num: "04", icon: "🌐",
+    titre: "Réseaux et décision",
+    href: "/reseaux-et-decision/",
+    desc: "Adressage IP, protocoles, arbres de décision, algorithme glouton (Dijkstra).",
+    skills: ["Adressage IP","Protocoles","Dijkstra","Routage"],
+    color: "var(--purple)",
+    bg: "var(--purple-lt)"
+  },
+];
+---
+<Layout
+  title="Accueil – CIEL / Maths Première"
+  description="Supports pédagogiques progressifs et participatifs CIEL / Maths – Bac Pro / BTS"
+  isProfMode={IS_PROF}
+  moduleId=""
+>
+
+<!-- ─── Hero ─────────────────────────────────────────────── -->
+<div class="card" style="text-align:center; padding:32px 24px; background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; border:none; border-radius:var(--r-xl)">
+  <div style="font-size:3rem; margin-bottom:8px">🖥️</div>
+  <h1 style="color:#fff; font-size:1.7rem; margin-bottom:8px">
+    CIEL / Maths – Première
+  </h1>
+  <p style="color:#94a3b8; font-size:1rem; max-width:500px; margin:0 auto 18px">
+    Supports pédagogiques progressifs et participatifs
+    pour Bac Pro CIEL, BTS CIEL et BTS SIO
+  </p>
+  <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap">
+    <span style="background:rgba(255,255,255,.12); color:#fff; padding:5px 14px; border-radius:20px; font-size:.82rem; font-weight:700">4 modules</span>
+    <span style="background:rgba(255,255,255,.12); color:#fff; padding:5px 14px; border-radius:20px; font-size:.82rem; font-weight:700">80 questions QCM</span>
+    <span style="background:rgba(255,255,255,.12); color:#fff; padding:5px 14px; border-radius:20px; font-size:.82rem; font-weight:700">Exercices différenciés</span>
+    {IS_PROF && <span style="background:#7c3aed; color:#fff; padding:5px 14px; border-radius:20px; font-size:.82rem; font-weight:700">🧑‍🏫 Mode Professeur</span>}
+  </div>
+</div>
+
+<!-- ─── Modules ───────────────────────────────────────────── -->
+<h2 style="margin:24px 0 12px; font-size:1rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)">
+  📚 Modules de cours
+</h2>
+<div class="grid-modules">
+  {modules.map(m => (
+    <a href={m.href} class="module-card">
+      <div style="display:flex; align-items:center; gap:10px">
+        <span class="module-icon">{m.icon}</span>
+        <span class="module-num" style={`color:${m.color}`}>Module {m.num}</span>
+      </div>
+      <div class="module-title">{m.titre}</div>
+      <div class="module-desc">{m.desc}</div>
+      <div class="module-skills">
+        {m.skills.map(s => (
+          <span class="skill-tag" style={`background:${m.bg}; color:${m.color}`}>{s}</span>
+        ))}
+      </div>
+    </a>
+  ))}
+</div>
+
+<!-- ─── Évaluations ───────────────────────────────────────── -->
+<h2 style="margin:28px 0 12px; font-size:1rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted)">
+  📝 Évaluations
+</h2>
+<div class="grid-2">
+  <a href="/evaluations/qcm-synthese/" class="module-card" style="border-color:#dbeafe">
+    <div style="display:flex; align-items:center; gap:10px">
+      <span class="module-icon">📝</span>
+      <span class="module-num" style="color:var(--blue)">QCM Synthèse</span>
+    </div>
+    <div class="module-title">40 questions – 4 modules</div>
+    <div class="module-desc">10 questions par module, correction automatique, score sauvegardé.</div>
+    <div class="module-skills">
+      <span class="skill-tag">40 questions</span>
+      <span class="skill-tag">Score auto</span>
+      <span class="skill-tag">Explications</span>
+    </div>
+  </a>
+  <a href="/evaluations/devoir-surveille/" class="module-card" style="border-color:#d1fae5">
+    <a href="/evaluations/devoir-surveille/" class="module-card" style="border:none; padding:0; box-shadow:none; background:none">
+      <div style="display:flex; align-items:center; gap:10px">
+        <span class="module-icon">📋</span>
+        <span class="module-num" style="color:var(--green)">Devoir Surveillé</span>
+      </div>
+      <div class="module-title">DS complet – 1h30</div>
+      <div class="module-desc">
+        Exercices couvrant les 4 modules. {IS_PROF ? "Corrigé et barème visibles." : "Corrigé accessible après remise."}
+      </div>
+      <div class="module-skills">
+        <span class="skill-tag" style="background:var(--green-lt);color:var(--green)">1h30</span>
+        <span class="skill-tag" style="background:var(--green-lt);color:var(--green)">20 pts</span>
+        {IS_PROF && <span class="skill-tag" style="background:var(--purple-lt);color:var(--purple)">Corrigé visible</span>}
+      </div>
+    </a>
+  </a>
+</div>
+
+<!-- ─── Progression ───────────────────────────────────────── -->
+<div class="card" style="margin-top:16px; background:linear-gradient(135deg,#f0fdf4,#dcfce7); border-color:#bbf7d0">
+  <h3 style="margin:0 0 10px; color:var(--green); font-size:1rem">🗺️ Parcours recommandé</h3>
+  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:.88rem">
+    <a href="/logique-et-conditions/" style="background:var(--blue); color:#fff; padding:5px 14px; border-radius:20px; text-decoration:none; font-weight:700">1. Logique</a>
+    <span style="color:var(--muted); font-size:1.2rem">→</span>
+    <a href="/boucles-et-repetitions/" style="background:var(--green); color:#fff; padding:5px 14px; border-radius:20px; text-decoration:none; font-weight:700">2. Boucles</a>
+    <span style="color:var(--muted); font-size:1.2rem">→</span>
+    <a href="/tableaux-et-donnees/" style="background:var(--amber); color:#fff; padding:5px 14px; border-radius:20px; text-decoration:none; font-weight:700">3. Tableaux</a>
+    <span style="color:var(--muted); font-size:1.2rem">→</span>
+    <a href="/reseaux-et-decision/" style="background:var(--purple); color:#fff; padding:5px 14px; border-radius:20px; text-decoration:none; font-weight:700">4. Réseaux</a>
+    <span style="color:var(--muted); font-size:1.2rem">→</span>
+    <a href="/evaluations/qcm-synthese/" style="background:var(--navy); color:#fff; padding:5px 14px; border-radius:20px; text-decoration:none; font-weight:700">QCM final</a>
+  </div>
+</div>
+
+</Layout>

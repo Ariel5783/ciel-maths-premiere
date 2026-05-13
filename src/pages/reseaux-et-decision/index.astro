@@ -1,0 +1,547 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const IS_PROF = import.meta.env.PUBLIC_PROF_MODE === "1";
+const MID = "reseaux";
+const answers = [2,0,1,0,2,1,0,1,0,2,1,0,1,2,0,1,0,1,2,0];
+const explanations = [
+  "Un algorithme de décision combine conditions logiques et structures de contrôle pour choisir une action.",
+  "Le modèle OSI comporte 7 couches : Physique, Liaison, Réseau, Transport, Session, Présentation, Application.",
+  "Une adresse IP de classe C commence par 192-223. 192.168.x.x est une plage privée classe C.",
+  "Un masque /24 = 255.255.255.0 → 256 adresses, dont 254 utilisables (réseau + broadcast réservés).",
+  "Le routage détermine le chemin optimal pour acheminer les paquets entre réseaux différents.",
+  "Un algorithme glouton fait toujours le meilleur choix LOCAL à chaque étape (ex: routage Dijkstra).",
+  "La fonction Python socket() ouvre une connexion réseau bas niveau (couche 4 TCP/UDP).",
+  "Une requête DNS traduit un nom de domaine en adresse IP (ex: google.com → 142.250.x.x).",
+  "Le protocole HTTPS = HTTP + TLS/SSL. Port par défaut : 443.",
+  "Un arbre de décision représente des conditions imbriquées sous forme d'arbre (nœuds = conditions, feuilles = décisions).",
+  "La latence mesure le temps de transmission d'un paquet (aller simple ou aller-retour RTT).",
+  "Le protocole ARP résout les adresses IP en adresses MAC sur un réseau local.",
+  "Un VLAN segmente logiquement un réseau physique en plusieurs réseaux virtuels isolés.",
+  "La règle deny all (bloquer tout par défaut) est le principe de sécurité minimum privilege.",
+  "TCP garantit la livraison (accusés de réception), UDP est plus rapide mais sans garantie.",
+  "L'adresse de broadcast d'un réseau 192.168.1.0/24 est 192.168.1.255.",
+  "SSH (Secure Shell) utilise le port 22 par défaut pour les connexions chiffrées.",
+  "Un algorithme de tri par sélection a une complexité O(n²) dans tous les cas.",
+  "La passerelle par défaut (default gateway) est le routeur qui permet de sortir du réseau local.",
+  "Dijkstra calcule le plus court chemin dans un graphe pondéré à poids positifs.",
+];
+---
+<Layout
+  title="Module 4 – Réseaux et décision"
+  description="Algorithmes de décision, routage, adressage IP, arbres de décision"
+  isProfMode={IS_PROF}
+  moduleId="reseaux"
+  breadcrumb={[{ label:"Réseaux et décision", href:"/reseaux-et-decision/" }]}
+>
+
+<div class="card">
+  <div class="situation">
+    Le réseau de La Salle Saint-Nicolas relie 3 bâtiments. Quand un paquet doit aller
+    du bâtiment A au bâtiment C, plusieurs chemins sont possibles. Comment le routeur
+    décide-t-il du <strong>chemin optimal</strong> ? Comment modéliser et coder
+    cet algorithme de décision en Python ?
+  </div>
+  <div class="objectifs">
+    Comprendre le routage réseau · Modéliser des décisions avec des arbres · Implémenter
+    un algorithme glouton · Maîtriser les bases de l'adressage IP et des protocoles
+  </div>
+</div>
+
+<div class="progress-steps">
+  <div class="progress-step current">1 – Adressage IP</div>
+  <div class="progress-step">2 – Protocoles</div>
+  <div class="progress-step">3 – Arbres de décision</div>
+  <div class="progress-step">4 – Algorithme glouton</div>
+  <div class="progress-step">5 – Application CIEL</div>
+</div>
+
+<section class="card">
+  <h2>📖 Cours progressif</h2>
+  <div class="step-list">
+
+    <!-- ── Étape 1 : Adressage IP ─────────────────────────── -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">🌐 Adressage IP – Identifier les équipements</div>
+
+        <div class="def-block">
+          <strong>Adresse IP (v4) :</strong> 4 octets (0–255) séparés par des points.
+          Ex : <code>192.168.1.10</code>. Chaque équipement réseau a une adresse unique
+          sur son réseau.
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h4>Plages privées (RFC 1918)</h4>
+            <table class="truth-table" style="font-size:.82rem">
+              <thead><tr><th>Classe</th><th>Plage</th><th>Usage</th></tr></thead>
+              <tbody>
+                <tr><td>A</td><td>10.0.0.0/8</td><td>Grands réseaux</td></tr>
+                <tr><td>B</td><td>172.16.0.0/12</td><td>Moyens réseaux</td></tr>
+                <tr><td>C</td><td>192.168.0.0/16</td><td>Petits réseaux</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h4>Masque /24 = 255.255.255.0</h4>
+            <table class="truth-table" style="font-size:.82rem">
+              <thead><tr><th>Élément</th><th>Valeur</th></tr></thead>
+              <tbody>
+                <tr><td>Réseau</td><td>192.168.1.0</td></tr>
+                <tr><td>1ère IP dispo</td><td>192.168.1.1</td></tr>
+                <tr><td>Dernière IP</td><td>192.168.1.254</td></tr>
+                <tr><td>Broadcast</td><td>192.168.1.255</td></tr>
+                <tr><td>Nb hôtes</td><td>254</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <pre>def analyser_ip(ip, masque_cidr=24):
+    """Analyse une adresse IP et son réseau."""
+    octets = list(map(int, ip.split('.')))
+    # Réseau : garder les N premiers bits
+    if masque_cidr == 24:
+        reseau = f"&#123;octets[0]&#125;.&#123;octets[1]&#125;.&#123;octets[2]&#125;.0"
+        broadcast = f"&#123;octets[0]&#125;.&#123;octets[1]&#125;.&#123;octets[2]&#125;.255"
+        nb_hotes = 254
+    return &#123;"ip": ip, "reseau": reseau, "broadcast": broadcast, "hotes": nb_hotes&#125;
+
+# Test
+info = analyser_ip("192.168.1.42")
+print(f"IP: &#123;info['ip']&#125; | Réseau: &#123;info['reseau']&#125; | Hôtes: &#123;info['hotes']&#125;")</pre>
+
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q1</h4>
+          <p style="font-size:.9rem">Combien d'hôtes utilisables dans un réseau /24 ?</p>
+          <div class="check-options">
+            <div class="check-option"
+                 onclick="checkAnswer(this,false,'254 hôtes — 256 adresses moins adresse réseau (.0) et broadcast (.255).','Non — 256 adresses totales, mais adresse réseau et broadcast sont réservées.')">
+              256
+            </div>
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this,true,'254 hôtes ! 256 adresses totales − 1 (réseau) − 1 (broadcast) = 254.','')">
+              254
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this,false,'254 — pas 255. Le broadcast (.255) est réservé aussi.','Non — 254. Adresse .0 (réseau) et .255 (broadcast) sont réservées.')">
+              255
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Étape 2 : Protocoles ───────────────────────────── -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">📡 Protocoles réseau – Les règles de communication</div>
+
+        <div class="def-block">
+          <strong>Protocole :</strong> ensemble de règles définissant le format et l'ordre
+          des messages échangés entre équipements. Organisés en couches (modèle OSI/TCP-IP).
+        </div>
+
+        <table class="truth-table" style="max-width:580px">
+          <thead><tr><th>Protocole</th><th>Port</th><th>Couche</th><th>Rôle</th></tr></thead>
+          <tbody>
+            <tr><td><strong>HTTP</strong></td><td>80</td><td>Application</td><td>Web non chiffré</td></tr>
+            <tr><td><strong>HTTPS</strong></td><td>443</td><td>Application</td><td>Web chiffré (TLS)</td></tr>
+            <tr><td><strong>SSH</strong></td><td>22</td><td>Application</td><td>Administration distante</td></tr>
+            <tr><td><strong>DNS</strong></td><td>53</td><td>Application</td><td>Nom → IP</td></tr>
+            <tr><td><strong>TCP</strong></td><td>–</td><td>Transport</td><td>Fiable, connexion orientée</td></tr>
+            <tr><td><strong>UDP</strong></td><td>–</td><td>Transport</td><td>Rapide, sans garantie</td></tr>
+          </tbody>
+        </table>
+
+        <div class="astuce">
+          Moyen mnémotechnique OSI (de bas en haut) :
+          <strong>P</strong>as <strong>L</strong>es <strong>R</strong>éseaux <strong>T</strong>ransmettent
+          <strong>S</strong>ans <strong>P</strong>rotocole <strong>A</strong>pplication
+          (Physique, Liaison, Réseau, Transport, Session, Présentation, Application)
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Étape 3 : Arbre de décision ───────────────────── -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">🌳 Arbres de décision – Modéliser les choix imbriqués</div>
+
+        <div class="def-block">
+          <strong>Arbre de décision :</strong> structure arborescente où chaque nœud
+          représente une condition, chaque branche un résultat de test, et chaque feuille
+          une décision finale.
+        </div>
+
+        <div class="flowchart">
+          <span class="box-start">        [Paquet entrant]</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+          <span class="box-cond">    [IP interne ?]──NON──→ [BLOQUER]</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ OUI<br>
+          <span class="box-cond">    [Port autorisé ?]──NON──→ [BLOQUER]</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ OUI<br>
+          <span class="box-cond">    [Proto sûr ?]──NON──→ [ALERTER]</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ OUI<br>
+          <span class="box-act">        [AUTORISER]</span>
+        </div>
+
+        <pre>def decider_paquet(ip, port, protocole):
+    """Arbre de décision pour le filtrage réseau."""
+    # Niveau 1 : IP interne ?
+    if not ip.startswith(("192.168.", "10.", "172.16.")):
+        return "BLOQUÉ", "IP externe non autorisée"
+
+    # Niveau 2 : Port autorisé ?
+    PORTS_AUTORISES = &#123;80, 443, 22, 53&#125;
+    if port not in PORTS_AUTORISES:
+        return "BLOQUÉ", f"Port &#123;port&#125; non autorisé"
+
+    # Niveau 3 : Protocole sûr ?
+    if protocole not in ("HTTP", "HTTPS", "SSH", "DNS"):
+        return "ALERTE", f"Protocole &#123;protocole&#125; suspect"
+
+    # Feuille : tout est OK
+    return "AUTORISÉ", "Règles satisfaites"
+
+# Tests
+for test in [("192.168.1.5", 80, "HTTP"), ("8.8.8.8", 80, "HTTP"), ("192.168.1.2", 9999, "TCP")]:
+    statut, raison = decider_paquet(*test)
+    print(f"&#123;test[0]&#125;:&#123;test[1]&#125; → &#123;statut&#125; (&#123;raison&#125;)")</pre>
+
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q3</h4>
+          <p style="font-size:.9rem">
+            Avec la fonction ci-dessus, quel sera le résultat pour
+            <code>decider_paquet("10.0.0.5", 443, "HTTPS")</code> ?
+          </p>
+          <div class="check-options">
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this,true,'AUTORISÉ ! IP interne (10.x), port 443 autorisé, protocole HTTPS sûr → toutes les conditions OK.','')">
+              AUTORISÉ
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this,false,'AUTORISÉ — 10.x est bien une IP interne (RFC 1918).','Non — 10.0.0.5 commence par "10." qui est dans les plages privées autorisées.')">
+              BLOQUÉ
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Étape 4 : Algorithme glouton ──────────────────── -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">⚡ Algorithme glouton – Optimiser le routage</div>
+
+        <div class="def-block">
+          <strong>Algorithme glouton :</strong> à chaque étape, choisit la meilleure option
+          locale disponible. Simple et rapide, mais ne garantit pas toujours l'optimum global.
+          Utilisé dans Dijkstra (routage).
+        </div>
+
+        <pre># Graphe du réseau : dictionnaire &#123;nœud: [(voisin, coût), ...]&#125;
+reseau = &#123;
+    "A": [("B", 2), ("C", 8)],
+    "B": [("A", 2), ("C", 3), ("D", 7)],
+    "C": [("A", 8), ("B", 3), ("D", 1)],
+    "D": [("B", 7), ("C", 1)],
+&#125;
+
+def dijkstra_simple(graphe, depart, arrivee):
+    """Version simplifiée de Dijkstra (algorithme glouton)."""
+    distances = &#123;n: float('inf') for n in graphe&#125;
+    distances[depart] = 0
+    non_visites = set(graphe.keys())
+    predecesseurs = &#123;n: None for n in graphe&#125;
+
+    while non_visites:
+        # Choisir le nœud non visité avec la plus petite distance (GLOUTON)
+        actuel = min(non_visites, key=lambda x: distances[x])
+        if actuel == arrivee:
+            break
+        non_visites.remove(actuel)
+
+        for voisin, cout in graphe[actuel]:
+            if voisin in non_visites:
+                nouvelle_dist = distances[actuel] + cout
+                if nouvelle_dist < distances[voisin]:
+                    distances[voisin] = nouvelle_dist
+                    predecesseurs[voisin] = actuel
+
+    # Reconstruire le chemin
+    chemin = []
+    n = arrivee
+    while n:
+        chemin.insert(0, n)
+        n = predecesseurs[n]
+    return chemin, distances[arrivee]
+
+chemin, cout = dijkstra_simple(reseau, "A", "D")
+print(f"Chemin optimal A→D : &#123;' → '.join(chemin)&#125; (coût: &#123;cout&#125;)")</pre>
+
+        <div class="exemple">
+          <strong>Trace :</strong> A→D direct coûte 8+1=9. Via A→B→C→D coûte 2+3+1=6.
+          Dijkstra trouve le chemin A→B→C→D de coût 6 (optimal !).
+        </div>
+
+        {IS_PROF && (
+          <div class="prof-note">
+            Dessiner le graphe au tableau. Simuler Dijkstra à la main avec les distances.
+            Comparer avec BFS (non pondéré). Faire coder par les élèves la reconstruction
+            du chemin. Lien avec les tables de routage des vrais routeurs.
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- ── Étape 5 : Application CIEL ─────────────────────── -->
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">🏭 Application CIEL – Tableau de bord réseau complet</div>
+
+        <pre>class TableauDeBordReseau:
+    """Centralise la surveillance et les décisions réseau."""
+
+    def __init__(self, nom_reseau):
+        self.nom = nom_reseau
+        self.equipements = []
+        self.logs = []
+
+    def ajouter_equipement(self, nom, ip, type_eq):
+        self.equipements.append(&#123;"nom": nom, "ip": ip, "type": type_eq, "actif": True&#125;)
+
+    def logger(self, ip, action, statut):
+        self.logs.append(&#123;"ip": ip, "action": action, "statut": statut&#125;)
+
+    def rapport(self):
+        actifs = sum(1 for e in self.equipements if e["actif"])
+        bloques = sum(1 for l in self.logs if l["statut"] == "BLOQUÉ")
+        print(f"=== &#123;self.nom&#125; ===")
+        print(f"Équipements actifs : &#123;actifs&#125;/&#123;len(self.equipements)&#125;")
+        print(f"Tentatives bloquées : &#123;bloques&#125;/&#123;len(self.logs)&#125;")
+
+# Utilisation
+tdb = TableauDeBordReseau("Réseau La Salle Saint-Nicolas")
+tdb.ajouter_equipement("RTR-01", "192.168.1.1", "routeur")
+tdb.ajouter_equipement("SW-01",  "192.168.1.254", "switch")
+tdb.logger("10.0.0.9", "SSH", "BLOQUÉ")
+tdb.logger("192.168.1.5", "HTTP", "AUTORISÉ")
+tdb.rapport()</pre>
+
+        <div class="trace-ecrite">
+          <h3>📓 À retenir – Synthèse du module</h3>
+          <ul>
+            <li><strong>Adressage IP</strong> : 4 octets, plages privées RFC 1918, masque CIDR</li>
+            <li><strong>Protocoles</strong> : HTTP/80, HTTPS/443, SSH/22, DNS/53 (à mémoriser)</li>
+            <li><strong>Arbre de décision</strong> : conditions imbriquées → décision finale</li>
+            <li><strong>Algorithme glouton</strong> : choix optimal local à chaque étape (Dijkstra)</li>
+            <li>Synthèse : logique + boucles + listes + dicos = programmes réseau complets</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ EXERCICES ════════════════════════════════════════════ -->
+<section class="card">
+  <h2>✏️ Exercices</h2>
+
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-guidé">Guidé</span>
+      <div><div style="font-weight:700">Exo 1 – Vérifier si une IP est dans un réseau /24</div></div>
+    </div>
+    <div class="exercice-body">
+      <p>Écrire une fonction <code>meme_reseau(ip1, ip2)</code> qui renvoie True si
+         deux IPs sont dans le même réseau /24 (mêmes 3 premiers octets).</p>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre>def meme_reseau(ip1, ip2):
+    octets1 = ip1.split('.')[:3]
+    octets2 = ip2.split('.')[:3]
+    return octets1 == octets2
+
+print(meme_reseau("192.168.1.5", "192.168.1.100"))  # True
+print(meme_reseau("192.168.1.5", "192.168.2.5"))    # False</pre>
+        </div>
+      ) : (
+        <details class="solution"><summary>Voir la solution</summary>
+          <div class="solution-content">
+            <pre>def meme_reseau(ip1, ip2):
+    return ip1.split('.')[:3] == ip2.split('.')[:3]
+
+print(meme_reseau("192.168.1.5", "192.168.1.100"))  # True
+print(meme_reseau("192.168.1.5", "192.168.2.5"))    # False</pre>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-auto">Autonome</span>
+      <div><div style="font-weight:700">Exo 2 – Table de routage simplifiée</div></div>
+    </div>
+    <div class="exercice-body">
+      <p>Créez un dictionnaire représentant une table de routage avec 4 réseaux
+         (destination, masque, passerelle, interface). Affichez la passerelle
+         pour rejoindre un réseau donné.</p>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre>table_routage = [
+    &#123;"dest": "192.168.1.0", "masque": "/24", "passerelle": "0.0.0.0",    "interface": "eth0"&#125;,
+    &#123;"dest": "172.16.0.0",  "masque": "/16", "passerelle": "192.168.1.1","interface": "eth0"&#125;,
+    &#123;"dest": "10.0.0.0",    "masque": "/8",  "passerelle": "192.168.1.1","interface": "eth0"&#125;,
+    &#123;"dest": "0.0.0.0",     "masque": "/0",  "passerelle": "192.168.1.254","interface": "eth0"&#125;,
+]
+
+def trouver_passerelle(dest_ip, table):
+    for route in table:
+        prefixe = route["dest"].rsplit(".", 1)[0]
+        if dest_ip.startswith(prefixe):
+            return route["passerelle"]
+    return "Non joignable"
+
+print(trouver_passerelle("10.0.0.5", table_routage))    # 192.168.1.1
+print(trouver_passerelle("8.8.8.8", table_routage))     # 192.168.1.254 (défaut)</pre>
+        </div>
+      ) : (
+        <details class="solution"><summary>Voir la solution</summary>
+          <div class="solution-content">
+            <pre>table_routage = [
+    &#123;"dest": "192.168.1.0", "masque": "/24", "passerelle": "0.0.0.0"&#125;,
+    &#123;"dest": "0.0.0.0",     "masque": "/0",  "passerelle": "192.168.1.254"&#125;,
+]
+# → chercher la route dont le préfixe correspond à l'IP de destination</pre>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-challenge">⚡ Challenge</span>
+      <div><div style="font-weight:700">Exo 3 – Implémenter un mini-routeur avec Dijkstra</div></div>
+    </div>
+    <div class="exercice-body">
+      <p>En reprenant la fonction Dijkstra du cours, créez un programme qui :
+         affiche le chemin le plus court entre toutes les paires de nœuds du réseau
+         {"{A,B,C,D}"} et identifie le nœud "pivot" (le plus souvent emprunté).</p>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre># (réutiliser dijkstra_simple du cours)
+noeuds = ["A","B","C","D"]
+compteur = &#123;n: 0 for n in noeuds&#125;
+
+for depart in noeuds:
+    for arrivee in noeuds:
+        if depart != arrivee:
+            chemin, cout = dijkstra_simple(reseau, depart, arrivee)
+            print(f"&#123;depart&#125;→&#123;arrivee&#125;: &#123;' → '.join(chemin)&#125; (&#123;cout&#125;)")
+            for n in chemin[1:-1]:  # nœuds intermédiaires
+                compteur[n] += 1
+
+pivot = max(compteur, key=compteur.get)
+print(f"\nNœud pivot : &#123;pivot&#125; (&#123;compteur[pivot]&#125; fois emprunté)")</pre>
+        </div>
+      ) : (
+        <details class="solution"><summary>Voir la solution</summary>
+          <div class="solution-content">
+            <p>Itérer sur toutes les paires (depart, arrivee), appeler dijkstra_simple,
+            compter les nœuds intermédiaires. Le pivot est celui avec le plus grand compteur.</p>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QCM ══════════════════════════════════════════════════ -->
+<section class="card">
+  <h2>📝 QCM – Évaluation formative (20 questions)</h2>
+  <form id={`qcm-${MID}`}>
+    <div class="qcm-score-bar"><div class="qcm-score-fill" style="width:0%"></div></div>
+    <p style="font-size:.88rem; color:var(--muted)">Score : <span class="qcm-score-info">– / –</span></p>
+    <div class="qcm-block">
+      {answers.map((_, i) => (
+        <div class={`qcm-question q${i}`}>
+          <p>Q{i+1}. {[
+            "Un algorithme de décision :",
+            "Le modèle OSI comporte :",
+            "192.168.0.1 est une adresse :",
+            "Un masque /24 permet :",
+            "Le routage sert à :",
+            "Un algorithme glouton :",
+            "socket() en Python permet :",
+            "DNS traduit :",
+            "HTTPS utilise le port :",
+            "Un arbre de décision représente :",
+            "La latence réseau mesure :",
+            "ARP permet de :",
+            "Un VLAN sert à :",
+            "La règle deny all signifie :",
+            "TCP vs UDP : TCP :",
+            "L'adresse broadcast de 192.168.1.0/24 est :",
+            "SSH utilise le port :",
+            "La complexité d'un tri sélection O(n²) signifie :",
+            "La passerelle par défaut est :",
+            "Dijkstra calcule :",
+          ][i]}</p>
+          <div class="qcm-options">
+            {[
+              ["Stocke des données dans une liste","Affiche un message à l'utilisateur","Combine conditions et structures pour choisir une action","Crée une variable booléenne"],
+              ["4 couches","5 couches","7 couches","3 couches"],
+              ["Une adresse publique","Une adresse privée de classe C","Une adresse de broadcast","Une adresse réservée DNS"],
+              ["128 hôtes","512 hôtes","254 hôtes utilisables","1024 hôtes"],
+              ["Chiffrer les données","Compresser les paquets","Déterminer le chemin des paquets entre réseaux","Attribuer des adresses IP"],
+              ["Calcule toujours l'optimum global","Fait le meilleur choix local à chaque étape","Utilise la récursivité","Trie une liste"],
+              ["D'afficher du texte","D'ouvrir une connexion réseau bas niveau","De trier une liste","De chiffrer des données"],
+              ["Une IP en nom de domaine","Un port en protocole","Un nom de domaine en adresse IP","Un MAC en IP"],
+              ["80","22","53","443"],
+              ["Une boucle while","Des conditions imbriquées sous forme d'arbre","Un tableau 2D","Une liste de règles"],
+              ["La bande passante","Le temps de transmission d'un paquet","Le nombre de paquets perdus","La taille des paquets"],
+              ["Résoudre une IP en nom de domaine","Chiffrer une communication","Résoudre une IP en adresse MAC","Gérer les VLAN"],
+              ["Optimiser la bande passante","Segmenter logiquement un réseau physique","Chiffrer le trafic","Assigner des IP automatiquement"],
+              ["Autoriser tout par défaut","Bloquer les IP publiques seulement","Bloquer tout par défaut (minimum privilege)","Alerter l'admin pour chaque paquet"],
+              ["Est plus rapide qu'UDP","Garantit la livraison avec accusés de réception","N'utilise pas de ports","Est réservé au multimédia"],
+              ["192.168.1.0","192.168.1.1","192.168.0.255","192.168.1.255"],
+              ["80","443","22","21"],
+              ["La durée croît linéairement avec n","La durée croît de façon quadratique avec n","La durée est constante","La durée dépend du contenu"],
+              ["Le dernier hôte du réseau","Le serveur DNS","Le routeur permettant de sortir du réseau local","Le premier hôte du réseau"],
+              ["Le plus grand sous-réseau","Le chemin le plus court dans un graphe pondéré","La table de routage complète","La bande passante maximale"],
+            ][i].map((opt, j) => (
+              <label class="qcm-option">
+                <input type="radio" name={`q${i}-${MID}`} value={j}> {opt}
+              </label>
+            ))}
+            <div class="qcm-explanation">{IS_PROF ? explanations[i] : ''}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap">
+      <button type="button" class="btn-qcm btn-grade"
+        onclick={`gradeQuiz('qcm-${MID}', ${JSON.stringify(answers)}, ${IS_PROF ? JSON.stringify(explanations) : '[]'})`}>
+        ✅ Corriger
+      </button>
+      <button type="button" class="btn-qcm btn-secondary"
+        onclick={`resetQuiz('qcm-${MID}')`}>
+        🔄 Recommencer
+      </button>
+    </div>
+  </form>
+</section>
+
+</Layout>

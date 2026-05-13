@@ -1,0 +1,630 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const IS_PROF = import.meta.env.PUBLIC_PROF_MODE === "1";
+
+const MID = "logique";
+const answers = [0,2,0,1,1,0,1,1,0,1,0,0,1,0,0,0,0,0,0,0];
+const explanations = [
+  "Une proposition est une affirmation évaluable VRAI ou FAUX. 'Il fait beau' = proposition. 'Quelle heure est-il ?' = pas une proposition.",
+  "P ET Q (conjonction) n'est VRAI que si les DEUX propositions sont simultanément vraies. Comme une serrure à double verrou.",
+  "P OU Q (disjonction) est VRAI dès qu'AU MOINS UNE proposition est vraie. Il suffit d'une condition satisfaite.",
+  "NON(P) est l'inverse logique de P. Si P = VRAI alors NON(P) = FAUX, et vice versa.",
+  "Dans SI condition ALORS A SINON B : si la condition est fausse, on exécute B (le bloc SINON).",
+  "Un pare-feu analyse les paquets réseau selon des règles IF/THEN : SI (critères), ALORS autoriser/bloquer.",
+  "La table de cas (ou table de vérité) énumère toutes les combinaisons possibles pour valider le comportement.",
+  "P=F, Q=V → P ET Q = F (car P est faux, les deux conditions ne sont pas réunies).",
+  "P=F, Q=V → P OU Q = V (Q est vrai, donc au moins une des conditions est satisfaite).",
+  "Un algorithme n'a pas d'intuition : il évalue la condition booléenne et exécute le branchement correspondant.",
+  "Une condition trop permissive (ex: OU là où on voulait ET) peut créer une faille de sécurité.",
+  "ET correspond à l'intersection logique : TOUS les critères doivent être réunis.",
+  "OU correspond à l'union logique : UN SEUL critère suffit.",
+  "Il faut modéliser la règle (table de cas, logigramme) avant de la coder pour éviter les bugs logiques.",
+  "La table de cas permet de tester TOUS les scénarios, y compris les cas limites souvent oubliés.",
+  "L'ordre d'évaluation des règles est crucial : la première règle vérifiée est souvent celle appliquée.",
+  "Une variable stocke une valeur qui peut évoluer : badge_valide peut passer de FAUX à VRAI selon le contexte.",
+  "C'est l'humain (DSI, responsable sécurité) qui définit les règles ; la machine les applique mécaniquement.",
+  "SI…ALORS…SINON crée deux branches d'exécution : le programme prend l'une OU l'autre selon la condition.",
+  "Ce module est le socle de la programmation Python, de la cybersécurité et de l'automatisation réseaux CIEL.",
+];
+---
+<Layout
+  title="Module 1 – Logique et conditions"
+  description="Propositions, opérateurs ET/OU/NON, tables de cas, structures SI…ALORS…SINON"
+  isProfMode={IS_PROF}
+  moduleId="logique"
+  breadcrumb={[{ label:"Logique et conditions", href:"/logique-et-conditions/" }]}
+>
+
+<!-- ═══ SITUATION DÉCLENCHANTE ════════════════════════════════ -->
+<div class="card">
+  <div class="situation">
+    Le DSI de La Salle Saint-Nicolas doit configurer le contrôle d'accès à la salle serveur.
+    La règle métier est : <strong>l'accès est autorisé si l'employé possède un badge valide
+    ET c'est pendant les heures ouvrables</strong>, OU si c'est le responsable technique
+    (accès 24h/24). Comment traduire cette règle en code informatique fiable ?
+  </div>
+  <div class="objectifs">
+    Traduire une règle en condition logique · Maîtriser ET, OU, NON · Construire
+    une table de cas · Écrire une structure SI…ALORS…SINON en Python
+  </div>
+</div>
+
+<!-- ═══ PROGRESSION ════════════════════════════════════════════ -->
+<div class="progress-steps">
+  <div class="progress-step current">1 – Propositions</div>
+  <div class="progress-step">2 – Opérateurs</div>
+  <div class="progress-step">3 – Table de cas</div>
+  <div class="progress-step">4 – SI…ALORS…SINON</div>
+  <div class="progress-step">5 – Application CIEL</div>
+</div>
+
+<!-- ═══ COURS PROGRESSIF ══════════════════════════════════════ -->
+<section class="card">
+  <h2>📖 Cours progressif</h2>
+  <div class="step-list">
+
+    <!-- ── Étape 1 ──────────────────────────────────────────── -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">🔵 Propositions logiques</div>
+
+        <div class="def-block">
+          <strong>Proposition :</strong> toute affirmation pouvant être évaluée
+          à <strong>VRAI (1)</strong> ou <strong>FAUX (0)</strong>. En Python : <code>True</code> / <code>False</code>.
+          On les note généralement P, Q, R…
+        </div>
+
+        <p>Dans notre situation concrète, on identifie trois propositions :</p>
+        <table class="truth-table" style="max-width:500px">
+          <thead><tr><th>Variable</th><th>Proposition</th><th>Valeur possible</th></tr></thead>
+          <tbody>
+            <tr><td><code>P</code></td><td>L'employé a un badge valide</td><td>VRAI ou FAUX</td></tr>
+            <tr><td><code>Q</code></td><td>C'est pendant les heures ouvrables</td><td>VRAI ou FAUX</td></tr>
+            <tr><td><code>R</code></td><td>C'est le responsable technique</td><td>VRAI ou FAUX</td></tr>
+          </tbody>
+        </table>
+
+        <div class="erreur">
+          La phrase "Quelle heure est-il ?" <strong>n'est pas</strong> une proposition (c'est une question,
+          elle n'a pas de valeur de vérité). De même "Ferme la porte !" n'est pas une proposition.
+        </div>
+
+        <!-- Check interactif 1 -->
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q1</h4>
+          <p style="font-size:.9rem; margin-bottom:8px">"Le serveur est en ligne" est-il une proposition logique ?</p>
+          <div class="check-options">
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this, true,
+                   'Correct ! On peut évaluer cet énoncé : le serveur est soit en ligne (VRAI) soit pas (FAUX).',
+                   'Réfléchis : peut-on dire si c\'est vrai ou faux ?')">
+              ✔ Oui, car on peut lui donner une valeur VRAI/FAUX
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this, false,
+                   'Correct ! On peut évaluer cet énoncé : le serveur est soit en ligne (VRAI) soit pas (FAUX).',
+                   'Non — un serveur est soit en ligne, soit pas. On peut évaluer cet énoncé.')">
+              ✘ Non, car cela dépend du moment
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+
+        {IS_PROF && (
+          <div class="prof-note">
+            Insistez sur la différence entre une phrase et une proposition. Demander aux élèves
+            de classer 5 phrases du quotidien : "Le téléphone est chargé", "Appelle-moi ce soir",
+            "Combien coûte cette carte réseau ?"…
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- ── Étape 2 ──────────────────────────────────────────── -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">🔗 Opérateurs logiques : ET · OU · NON</div>
+
+        <p>On combine les propositions avec trois opérateurs fondamentaux :</p>
+
+        <div class="grid-3">
+          <div class="def-block" style="text-align:center">
+            <strong style="font-size:1.1rem; display:block; margin-bottom:4px">ET (AND)</strong>
+            <code>P and Q</code><br>
+            VRAI uniquement si<br><strong>P = V et Q = V</strong>
+          </div>
+          <div class="def-block" style="background:var(--green-lt); border-color:var(--green); text-align:center">
+            <strong style="font-size:1.1rem; display:block; margin-bottom:4px; color:var(--green)">OU (OR)</strong>
+            <code>P or Q</code><br>
+            VRAI si<br><strong>au moins un = V</strong>
+          </div>
+          <div class="def-block" style="background:var(--purple-lt); border-color:var(--purple); text-align:center">
+            <strong style="font-size:1.1rem; display:block; margin-bottom:4px; color:var(--purple)">NON (NOT)</strong>
+            <code>not P</code><br>
+            Inverse la valeur :<br><strong>V → F, F → V</strong>
+          </div>
+        </div>
+
+        <h3>Tables de vérité complètes</h3>
+        <div class="grid-2">
+          <div>
+            <h4>P ET Q</h4>
+            <table class="truth-table">
+              <thead><tr><th>P</th><th>Q</th><th>P ET Q</th></tr></thead>
+              <tbody>
+                <tr><td class="vrai">V</td><td class="vrai">V</td><td class="vrai">V</td></tr>
+                <tr><td class="vrai">V</td><td class="faux">F</td><td class="faux">F</td></tr>
+                <tr><td class="faux">F</td><td class="vrai">V</td><td class="faux">F</td></tr>
+                <tr><td class="faux">F</td><td class="faux">F</td><td class="faux">F</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h4>P OU Q</h4>
+            <table class="truth-table">
+              <thead><tr><th>P</th><th>Q</th><th>P OU Q</th></tr></thead>
+              <tbody>
+                <tr><td class="vrai">V</td><td class="vrai">V</td><td class="vrai">V</td></tr>
+                <tr><td class="vrai">V</td><td class="faux">F</td><td class="vrai">V</td></tr>
+                <tr><td class="faux">F</td><td class="vrai">V</td><td class="vrai">V</td></tr>
+                <tr><td class="faux">F</td><td class="faux">F</td><td class="faux">F</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="astuce">
+          <strong>Mémo visuel :</strong> ET = serrure double (les DEUX verrous doivent être ouverts) ;
+          OU = porte avec deux badges (UN seul suffit) ; NON = interrupteur inversé.
+        </div>
+
+        <!-- Check interactif 2 -->
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q2</h4>
+          <p style="font-size:.9rem; margin-bottom:8px">
+            P = FAUX, Q = VRAI. Quelle est la valeur de <strong>P OU Q</strong> ?
+          </p>
+          <div class="check-options">
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this, true, 'VRAI ! Q est vrai, donc P OU Q = VRAI. Il suffit qu\'une condition soit vraie.', '')">
+              VRAI
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this, false, 'VRAI ! Q est vrai, donc P OU Q = VRAI. Il suffit qu\'une condition soit vraie.',
+                   'Non — avec OU, il suffit qu\'UNE proposition soit vraie. Ici Q = VRAI.')">
+              FAUX
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+
+        {IS_PROF && (
+          <div class="prof-note">
+            Analogie utile : ET = "et" dans un contrat ("il faut la signature ET le cachet") ;
+            OU = "ou" dans une loi ("puni si fraude OU récidive"). Faire calculer 3 exemples
+            en classe avec des propositions du quotidien.
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- ── Étape 3 ──────────────────────────────────────────── -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">📋 Table de cas – Formaliser notre règle d'accès</div>
+
+        <p>La règle complète est : <strong>ACCÈS = (P ET Q) OU R</strong></p>
+
+        <div class="methode">
+          Pour construire une table de cas avec n propositions : <strong>2ⁿ lignes</strong>
+          (toutes les combinaisons possibles). Ici 3 propositions → 2³ = <strong>8 lignes</strong>.
+        </div>
+
+        <table class="truth-table" style="max-width:600px">
+          <thead>
+            <tr>
+              <th>P (badge)</th><th>Q (heures)</th><th>R (resp.)</th>
+              <th>P ET Q</th><th>ACCÈS = (P ET Q) OU R</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="faux">F</td><td class="faux">F</td><td class="faux">F</td><td class="faux">F</td><td class="faux">F</td></tr>
+            <tr><td class="faux">F</td><td class="faux">F</td><td class="vrai">V</td><td class="faux">F</td><td class="vrai">V</td></tr>
+            <tr><td class="faux">F</td><td class="vrai">V</td><td class="faux">F</td><td class="faux">F</td><td class="faux">F</td></tr>
+            <tr><td class="faux">F</td><td class="vrai">V</td><td class="vrai">V</td><td class="faux">F</td><td class="vrai">V</td></tr>
+            <tr class="highlighted"><td class="vrai">V</td><td class="faux">F</td><td class="faux">F</td><td class="faux">F</td><td class="faux">F</td></tr>
+            <tr><td class="vrai">V</td><td class="faux">F</td><td class="vrai">V</td><td class="faux">F</td><td class="vrai">V</td></tr>
+            <tr><td class="vrai">V</td><td class="vrai">V</td><td class="faux">F</td><td class="vrai">V</td><td class="vrai">V</td></tr>
+            <tr><td class="vrai">V</td><td class="vrai">V</td><td class="vrai">V</td><td class="vrai">V</td><td class="vrai">V</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:.82rem; color:var(--muted)">⚠️ Ligne surlignée : badge valide MAIS hors horaires → accès REFUSÉ (cas piège !)</p>
+
+        <div class="activite">
+          <div class="activite-body">
+            <strong>À faire :</strong> En binôme, identifiez les 2 cas où l'accès est refusé
+            malgré un badge valide. Expliquez pourquoi c'est une propriété de sécurité importante
+            pour un système informatique.
+            {IS_PROF && (
+              <span style="display:block; margin-top:8px; color:var(--purple); font-weight:600">
+                ✏️ Prof : lignes 5 (P=V,Q=F,R=F) et ligne surlignée. Le badge seul ne suffit pas
+                hors des heures → principe du moindre privilège en cybersécurité.
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Étape 4 ──────────────────────────────────────────── -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">⚙️ Structure SI…ALORS…SINON en Python</div>
+
+        <p>On traduit maintenant la table de cas en code Python :</p>
+
+        <div class="flowchart">
+          <span class="box-start">╔══════════════════════╗</span><br>
+          <span class="box-start">║   DÉBUT : lire P,Q,R ║</span><br>
+          <span class="box-start">╚══════════════╤═══════╝</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+          <span class="box-cond">╔══════════════╧═════════════════╗</span><br>
+          <span class="box-cond">║  (P AND Q) OR R ?              ║</span><br>
+          <span class="box-cond">╚══════╤═════════════╤═══════════╝</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;OUI │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ NON<br>
+          <span class="box-act">╔═════╧══════╗</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="box-end">╔═══════╧════════╗</span><br>
+          <span class="box-act">║  AUTORISER ║</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="box-end">║    BLOQUER     ║</span><br>
+          <span class="box-act">╚════════════╝</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="box-end">╚════════════════╝</span>
+        </div>
+
+        <h4 style="margin-top:14px">Code Python correspondant</h4>
+        <pre>badge_valide = True    # P
+heures_ouvrables = False  # Q
+responsable_tech = False  # R
+
+if (badge_valide and heures_ouvrables) or responsable_tech:
+    print("✅ Accès autorisé")
+else:
+    print("🚫 Accès refusé")</pre>
+
+        <div class="retenir">
+          La structure <code>if…else</code> traduit exactement le SI…ALORS…SINON.
+          En Python, l'indentation (4 espaces) délimite les blocs — pas d'accolades.
+        </div>
+
+        <!-- Check interactif 3 -->
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q3</h4>
+          <p style="font-size:.9rem; margin-bottom:8px">
+            badge_valide = True, heures_ouvrables = False, responsable_tech = False.
+            Que s'affiche-t-il ?
+          </p>
+          <div class="check-options">
+            <div class="check-option"
+                 onclick="checkAnswer(this, false, '🚫 Accès refusé ! (True AND False) = False ; False OR False = False.', 'Non — (badge AND heures) = (True AND False) = False. Puis False OR False = False → refusé.')">
+              ✅ Accès autorisé
+            </div>
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this, true, 'Correct ! (True AND False) = False. False OR False = False → branche else → Accès refusé.', '')">
+              🚫 Accès refusé
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+
+        {IS_PROF && (
+          <div class="prof-note">
+            Faire taper le code dans Thonny ou Replit. Demander de tester les 8 combinaisons
+            de la table de cas et de vérifier que le résultat correspond. Durée : 10 min.
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- ── Étape 5 ──────────────────────────────────────────── -->
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">🌐 Application CIEL – Pare-feu réseau</div>
+
+        <p>Dans un pare-feu, chaque paquet réseau est analysé selon des règles logiques :</p>
+
+        <pre>def analyser_paquet(ip_source, port_dest, protocole):
+    # Règle 1 : HTTP/HTTPS interne autorisé
+    if protocole in ("HTTP", "HTTPS") and ip_source.startswith("192.168."):
+        return "AUTORISÉ"
+    # Règle 2 : SSH depuis admin seulement
+    elif port_dest == 22 and ip_source == "192.168.1.1":
+        return "AUTORISÉ"
+    # Règle 3 : tout le reste est bloqué
+    else:
+        return "BLOQUÉ"</pre>
+
+        <div class="exemple">
+          <strong>Trace d'exécution :</strong> paquet depuis 192.168.0.15, port 80, protocole HTTP
+          → règle 1 vérifiée (HTTP ✓ et IP interne ✓) → <strong>AUTORISÉ</strong>
+        </div>
+
+        <details class="accordeon">
+          <summary>🔒 Pourquoi l'ordre des règles est-il crucial ?</summary>
+          <div class="details-body">
+            <p>Un pare-feu évalue les règles <strong>de haut en bas</strong> et s'arrête
+            à la première règle qui correspond (<em>first-match</em>). Si on met la règle
+            "tout bloquer" en premier, aucun paquet ne passerait jamais !</p>
+            <p>C'est pourquoi on place les règles spécifiques en tête, et la règle
+            par défaut (deny all) en dernier.</p>
+          </div>
+        </details>
+
+        <div class="trace-ecrite">
+          <h3>📓 À retenir – Synthèse du module</h3>
+          <ul>
+            <li>Une <strong>proposition</strong> est une affirmation avec une valeur VRAI/FAUX</li>
+            <li><strong>ET</strong> : les deux doivent être vraies | <strong>OU</strong> : au moins une suffit | <strong>NON</strong> : inverse</li>
+            <li>La <strong>table de cas</strong> liste toutes les combinaisons (2ⁿ lignes pour n propositions)</li>
+            <li><code>if (P and Q) or R</code> traduit directement la règle logique en Python</li>
+            <li>Applications : contrôle d'accès, pare-feu, automatisation réseaux</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /step-list -->
+</section>
+
+<!-- ═══ EXERCICES ════════════════════════════════════════════ -->
+<section class="card">
+  <h2>✏️ Exercices</h2>
+
+  <!-- Exercice 1 – Guidé -->
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-guidé">Guidé</span>
+      <div>
+        <div style="font-weight:700">Exo 1 – Table de vérité de NON(P) OU Q</div>
+        <div style="font-size:.84rem; color:var(--muted); margin-top:3px">
+          Construire la table de vérité complète pour l'expression <strong>NON(P) OU Q</strong>
+        </div>
+      </div>
+    </div>
+    <div class="exercice-body">
+      <p>Complétez la table de vérité pour les 4 combinaisons possibles de P et Q :</p>
+      <table class="truth-table" style="max-width:400px">
+        <thead><tr><th>P</th><th>Q</th><th>NON(P)</th><th>NON(P) OU Q</th></tr></thead>
+        <tbody>
+          <tr><td class="vrai">V</td><td class="vrai">V</td>
+            <td>{IS_PROF ? <span class="faux">F</span> : '?'}</td>
+            <td>{IS_PROF ? <span class="vrai">V</span> : '?'}</td>
+          </tr>
+          <tr><td class="vrai">V</td><td class="faux">F</td>
+            <td>{IS_PROF ? <span class="faux">F</span> : '?'}</td>
+            <td>{IS_PROF ? <span class="faux">F</span> : '?'}</td>
+          </tr>
+          <tr><td class="faux">F</td><td class="vrai">V</td>
+            <td>{IS_PROF ? <span class="vrai">V</span> : '?'}</td>
+            <td>{IS_PROF ? <span class="vrai">V</span> : '?'}</td>
+          </tr>
+          <tr><td class="faux">F</td><td class="faux">F</td>
+            <td>{IS_PROF ? <span class="vrai">V</span> : '?'}</td>
+            <td>{IS_PROF ? <span class="vrai">V</span> : '?'}</td>
+          </tr>
+        </tbody>
+      </table>
+      <details class="aide">
+        <summary>Aide</summary>
+        <p style="padding:8px 0; font-size:.9rem">
+          Calculez d'abord NON(P) pour chaque ligne, PUIS évaluez NON(P) OU Q.
+          NON(P) inverse simplement la valeur de P.
+        </p>
+      </details>
+      {!IS_PROF && (
+        <details class="solution">
+          <summary>Voir la solution</summary>
+          <div class="solution-content">
+            <p>Ligne 1 : NON(V)=F ; F OU V = <strong class="vrai">V</strong></p>
+            <p>Ligne 2 : NON(V)=F ; F OU F = <strong class="faux">F</strong></p>
+            <p>Ligne 3 : NON(F)=V ; V OU V = <strong class="vrai">V</strong></p>
+            <p>Ligne 4 : NON(F)=V ; V OU F = <strong class="vrai">V</strong></p>
+            <p>Résultat : expression fausse SEULEMENT quand P=V et Q=F (ligne 2).</p>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+
+  <!-- Exercice 2 – Autonome -->
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-auto">Autonome</span>
+      <div>
+        <div style="font-weight:700">Exo 2 – Script Python de contrôle d'accès</div>
+        <div style="font-size:.84rem; color:var(--muted); margin-top:3px">
+          Coder la règle complète d'accès à la salle serveur en Python
+        </div>
+      </div>
+    </div>
+    <div class="exercice-body">
+      <p>Écrivez un script Python qui :</p>
+      <ol style="font-size:.93rem">
+        <li>Déclare trois variables booléennes : <code>badge</code>, <code>heures</code>, <code>responsable</code></li>
+        <li>Calcule l'accès selon la règle : <code>(badge AND heures) OR responsable</code></li>
+        <li>Affiche "✅ Accès accordé" ou "🚫 Accès refusé"</li>
+        <li>Teste les 8 combinaisons possibles (boucle ou manuel)</li>
+      </ol>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre>badge = True
+heures = False
+responsable = False
+
+for badge in [True, False]:
+    for heures in [True, False]:
+        for responsable in [True, False]:
+            if (badge and heures) or responsable:
+                print(f"badge=&#123;badge&#125;, heures=&#123;heures&#125;, resp=&#123;responsable&#125; → ✅")
+            else:
+                print(f"badge=&#123;badge&#125;, heures=&#123;heures&#125;, resp=&#123;responsable&#125; → 🚫")</pre>
+        </div>
+      ) : (
+        <details class="solution">
+          <summary>Voir la solution</summary>
+          <div class="solution-content">
+            <pre>badge = True
+heures = False
+responsable = False
+
+for badge in [True, False]:
+    for heures in [True, False]:
+        for responsable in [True, False]:
+            if (badge and heures) or responsable:
+                print(f"badge=&#123;badge&#125;, heures=&#123;heures&#125;, resp=&#123;responsable&#125; → ✅")
+            else:
+                print(f"badge=&#123;badge&#125;, heures=&#123;heures&#125;, resp=&#123;responsable&#125; → 🚫")</pre>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+
+  <!-- Exercice 3 – Challenge -->
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-challenge">⚡ Challenge</span>
+      <div>
+        <div style="font-weight:700">Exo 3 – Règles de filtrage réseau</div>
+        <div style="font-size:.84rem; color:var(--muted); margin-top:3px">
+          Concevoir et coder un mini-pare-feu Python avec 3 règles
+        </div>
+      </div>
+    </div>
+    <div class="exercice-body">
+      <p>Concevoir une fonction <code>pare_feu(ip, port, protocole)</code> qui :</p>
+      <ul style="font-size:.93rem">
+        <li>Autorise le trafic HTTP/HTTPS (ports 80/443) depuis le réseau <code>10.0.0.x</code></li>
+        <li>Autorise SSH (port 22) uniquement depuis <code>10.0.0.1</code> (admin)</li>
+        <li>Bloque TOUT le reste (règle par défaut)</li>
+        <li>Retourne le résultat et la règle appliquée (ex. "AUTORISÉ – règle 1")</li>
+      </ul>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre>def pare_feu(ip, port, protocole):
+    # Règle 1 : HTTP/HTTPS réseau interne
+    if port in (80, 443) and ip.startswith("10.0.0."):
+        return "AUTORISÉ – règle 1 (HTTP/HTTPS interne)"
+    # Règle 2 : SSH admin seulement
+    elif port == 22 and ip == "10.0.0.1":
+        return "AUTORISÉ – règle 2 (SSH admin)"
+    # Règle 3 : deny all
+    else:
+        return "BLOQUÉ – règle 3 (par défaut)"
+
+# Tests
+print(pare_feu("10.0.0.5", 80, "HTTP"))    # règle 1
+print(pare_feu("10.0.0.1", 22, "SSH"))     # règle 2
+print(pare_feu("10.0.0.5", 22, "SSH"))     # règle 3 (pas admin)
+print(pare_feu("8.8.8.8", 80, "HTTP"))     # règle 3 (IP externe)</pre>
+        </div>
+      ) : (
+        <details class="solution">
+          <summary>Voir la solution</summary>
+          <div class="solution-content">
+            <pre>def pare_feu(ip, port, protocole):
+    # Règle 1 : HTTP/HTTPS réseau interne
+    if port in (80, 443) and ip.startswith("10.0.0."):
+        return "AUTORISÉ – règle 1 (HTTP/HTTPS interne)"
+    # Règle 2 : SSH admin seulement
+    elif port == 22 and ip == "10.0.0.1":
+        return "AUTORISÉ – règle 2 (SSH admin)"
+    # Règle 3 : deny all
+    else:
+        return "BLOQUÉ – règle 3 (par défaut)"</pre>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QCM ═════════════════════════════════════════════════ -->
+<section class="card">
+  <h2>📝 QCM – Évaluation formative (20 questions)</h2>
+  <form id={`qcm-${MID}`}>
+    <div class="qcm-score-bar"><div class="qcm-score-fill" style="width:0%"></div></div>
+    <p style="font-size:.88rem; color:var(--muted)">Score : <span class="qcm-score-info">– / –</span></p>
+    <div class="qcm-block">
+      {answers.map((_, i) => (
+        <div class={`qcm-question q${i}`}>
+          <p>Q{i+1}. {[
+            "Une proposition logique est :",
+            "P ET Q est VRAI quand :",
+            "P OU Q est VRAI quand :",
+            "NON(P) avec P = VRAI donne :",
+            "Dans SI condition ALORS A SINON B, si condition est FAUSSE :",
+            "Un pare-feu en cybersécurité utilise principalement :",
+            "La table de cas avec 3 propositions comporte :",
+            "P=FAUX, Q=VRAI → P ET Q = :",
+            "P=FAUX, Q=VRAI → P OU Q = :",
+            "Quand une machine exécute IF(condition) :",
+            "Une condition trop large dans un pare-feu peut :",
+            "ET logique correspond à :",
+            "OU logique correspond à :",
+            "Avant de coder une règle d'accès, il faut :",
+            "La table de cas permet de :",
+            "Dans une liste de règles pare-feu :",
+            "Une variable booléenne peut valoir :",
+            "Qui est responsable des règles de sécurité dans un système ?",
+            "La structure SI…ALORS…SINON crée :",
+            "Ce module est fondamental pour :",
+          ][i]}</p>
+          <div class="qcm-options">
+            {[
+              ["Une question posée à l'utilisateur","Une affirmation ayant une valeur VRAI ou FAUX","Une variable stockant un nombre","Un bloc de code Python"],
+              ["P=VRAI et Q=FAUX","P=FAUX et Q=VRAI","P=VRAI et Q=VRAI","P=FAUX et Q=FAUX"],
+              ["P=VRAI et Q=VRAI obligatoirement","P=FAUX et Q=FAUX","Au moins une des deux est VRAIE","Ni l'une ni l'autre n'est vraie"],
+              ["VRAI","FAUX","Indéterminé","Erreur"],
+              ["On exécute A","On exécute B","On n'exécute rien","On répète la condition"],
+              ["Des structures SI…ALORS logiques","Des boucles for","Des listes Python","Des fonctions récursives"],
+              ["4 lignes","6 lignes","8 lignes","16 lignes"],
+              ["VRAI","FAUX","Indéterminé","Erreur"],
+              ["FAUX","VRAI","Indéterminé","Erreur"],
+              ["Elle devine l'intention du programmeur","Elle évalue la condition formelle et exécute le branchement","Elle cherche la meilleure solution","Elle envoie un message réseau"],
+              ["Améliorer les performances","Créer une faille de sécurité","Simplifier le code","Accélérer le réseau"],
+              ["L'union : au moins un critère","L'intersection : tous les critères","La négation","L'addition"],
+              ["L'intersection : tous les critères","La négation d'une variable","L'union : au moins un critère","La multiplication"],
+              ["Tester toutes les combinaisons directement","Modéliser la règle (table de cas, logigramme) avant de coder","Lancer le programme et voir ce qui se passe","Demander à l'utilisateur de décider"],
+              ["Produire un code plus court","Tester uniquement les cas favorables","Vérifier toutes les combinaisons, y compris les cas limites","Remplacer la documentation"],
+              ["L'ordre des règles n'a aucune importance","La dernière règle est toujours appliquée","L'ordre peut être déterminant (first-match)","Toutes les règles sont évaluées et la plus récente gagne"],
+              ["True ou False","0 à 255","n'importe quel nombre","une chaîne de caractères"],
+              ["La machine, car elle applique les règles","L'élève de CIEL","L'humain qui paramètre le système","Le fournisseur internet"],
+              ["Trois chemins d'exécution","Deux chemins possibles selon la condition","Une boucle","Un appel de fonction"],
+              ["La biologie et la géographie","Python, cybersécurité et automatisation CIEL","La comptabilité","Le sport"],
+            ][i].map((opt, j) => (
+              <label class="qcm-option">
+                <input type="radio" name={`q${i}-${MID}`} value={j}> {opt}
+              </label>
+            ))}
+            <div class="qcm-explanation">
+              {IS_PROF ? explanations[i] : ''}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap">
+      <button type="button" class="btn-qcm btn-grade"
+        onclick={`gradeQuiz('qcm-${MID}', ${JSON.stringify(answers)}, ${IS_PROF ? JSON.stringify(explanations) : '[]'})`}>
+        ✅ Corriger
+      </button>
+      <button type="button" class="btn-qcm btn-secondary"
+        onclick={`resetQuiz('qcm-${MID}')`}>
+        🔄 Recommencer
+      </button>
+    </div>
+  </form>
+</section>
+
+</Layout>

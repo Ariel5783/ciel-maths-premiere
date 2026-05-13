@@ -1,0 +1,317 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+const IS_PROF = import.meta.env.PUBLIC_PROF_MODE === "1";
+---
+<Layout
+  title="Devoir Surveillé – 1h30"
+  description="DS CIEL / Maths – 4 exercices couvrant les 4 modules – 20 points"
+  isProfMode={IS_PROF}
+  moduleId="ds"
+  breadcrumb={[
+    { label:"Évaluations", href:"/evaluations/" },
+    { label:"Devoir Surveillé", href:"/evaluations/devoir-surveille/" }
+  ]}
+>
+
+<!-- ─── En-tête DS ─────────────────────────────────────────── -->
+<div class="card" style="background:linear-gradient(135deg,var(--navy),#1e3a8a); color:#fff; border:none; margin-bottom:16px">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px">
+    <div>
+      <h2 style="color:#fff; font-size:1.3rem; margin-bottom:4px">📋 Devoir Surveillé – CIEL / Maths</h2>
+      <p style="color:#94a3b8; margin:0; font-size:.88rem">Durée : 1h30 · Barème : 20 points · Calculatrice non autorisée</p>
+    </div>
+    <div style="text-align:right; font-size:.82rem; color:#94a3b8">
+      <div>NOM : ________________________</div>
+      <div style="margin-top:6px">Prénom : ____________________</div>
+      <div style="margin-top:6px">Classe : BacPro CIEL 1ère</div>
+    </div>
+  </div>
+  {IS_PROF && (
+    <div style="margin-top:12px; padding:8px 12px; background:rgba(124,58,237,.3); border-radius:8px; font-size:.83rem; font-weight:700">
+      🧑‍🏫 MODE PROFESSEUR — Corrigés et barème affichés
+    </div>
+  )}
+</div>
+
+{IS_PROF && (
+  <div class="card" style="background:var(--purple-lt); border:2px dashed var(--purple); margin-bottom:16px">
+    <h3 style="color:var(--purple); margin:0 0 10px">📊 Barème récapitulatif</h3>
+    <table class="bareme" style="max-width:500px">
+      <thead><tr><th>Exercice</th><th>Thème</th><th>Points</th></tr></thead>
+      <tbody>
+        <tr><td>Exercice 1</td><td>Logique et conditions</td><td>5 pts</td></tr>
+        <tr><td>Exercice 2</td><td>Boucles et répétitions</td><td>5 pts</td></tr>
+        <tr><td>Exercice 3</td><td>Tableaux et données</td><td>5 pts</td></tr>
+        <tr><td>Exercice 4</td><td>Réseaux et décision</td><td>5 pts</td></tr>
+        <tr><td colspan="2"><strong>TOTAL</strong></td><td><strong>20 pts</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+)}
+
+<!-- ═══ EXERCICE 1 ════════════════════════════════════════════ -->
+<section class="card">
+  <h2>
+    Exercice 1 – Logique et conditions
+    <span class="badge badge-new" style="font-size:.75rem">5 points</span>
+  </h2>
+
+  <div class="def-block" style="margin-bottom:16px">
+    Le système de badge de La Salle Saint-Nicolas autorise l'accès au laboratoire CIEL selon la règle :<br>
+    <strong>ACCÈS = (badge_valide ET horaires_ok) OU directeur</strong><br>
+    Où <code>badge_valide</code> (P), <code>horaires_ok</code> (Q) et <code>directeur</code> (R) sont des variables booléennes.
+  </div>
+
+  <h4>Question 1.1 – Table de cas (2 pts)</h4>
+  <p>Complétez la table de cas de l'expression <strong>(P ET Q) OU R</strong> pour les 8 combinaisons. Indiquez V (VRAI) ou F (FAUX).</p>
+
+  <table class="truth-table" style="max-width:560px; margin-bottom:14px">
+    <thead><tr><th>P</th><th>Q</th><th>R</th><th>P ET Q</th><th>(P ET Q) OU R</th></tr></thead>
+    <tbody>
+      {[
+        ["F","F","F"],["F","F","V"],["F","V","F"],["F","V","V"],
+        ["V","F","F"],["V","F","V"],["V","V","F"],["V","V","V"]
+      ].map(([p,q,r]) => {
+        const petq = p==="V" && q==="V";
+        const res  = petq || r==="V";
+        return (
+          <tr>
+            <td class={p==="V"?"vrai":"faux"}>{p}</td>
+            <td class={q==="V"?"vrai":"faux"}>{q}</td>
+            <td class={r==="V"?"vrai":"faux"}>{r}</td>
+            <td>{IS_PROF ? <span class={petq?"vrai":"faux"}>{petq?"V":"F"}</span> : '…'}</td>
+            <td>{IS_PROF ? <span class={res?"vrai":"faux"}>{res?"V":"F"}</span> : '…'}</td>
+          </tr>
+        );
+      })}
+    </tbody>
+  </table>
+
+  {IS_PROF && <div class="prof-note">Barème 1.1 : 0,25 pt par ligne = 2 pts. Accepter toutes les notations claires.</div>}
+
+  <h4>Question 1.2 – Code Python (2 pts)</h4>
+  <p>Écrivez le code Python qui déclare les trois variables et affiche "Accès accordé" ou "Accès refusé" selon la règle. Testez avec P=VRAI, Q=FAUX, R=FAUX.</p>
+  {IS_PROF ? (
+    <div class="solution-content">
+      <pre>badge_valide = True    # P
+horaires_ok = False    # Q
+directeur = False      # R
+
+if (badge_valide and horaires_ok) or directeur:
+    print("✅ Accès accordé")
+else:
+    print("🚫 Accès refusé")
+# Résultat : 🚫 Accès refusé (car P AND F = F, F OR F = F)</pre>
+      <p style="font-size:.85rem; color:var(--muted)">Barème 1.2 : 1 pt déclaration + 1 pt structure if/else correcte</p>
+    </div>
+  ) : (
+    <div style="border:1.5px dashed var(--line); border-radius:8px; min-height:80px; padding:12px; font-family:var(--mono); font-size:.88rem; color:var(--muted)">
+      Écrivez votre code ici…
+    </div>
+  )}
+
+  <h4 style="margin-top:16px">Question 1.3 – Analyse (1 pt)</h4>
+  <p>Identifiez le(s) cas dans la table où l'accès est <strong>refusé malgré un badge valide</strong>. Expliquez pourquoi c'est une propriété de sécurité importante.</p>
+  {IS_PROF && (
+    <div class="solution-content">
+      <p><strong>Cas identifiés :</strong> P=V, Q=F, R=F (ligne 5) → refusé car hors horaires.<br>
+      <strong>Propriété :</strong> Le badge seul ne suffit pas hors des heures → principe du <em>moindre privilège</em> : on n'accorde que les droits strictement nécessaires au bon moment.</p>
+      <p style="font-size:.85rem; color:var(--muted)">Barème 1.3 : 0,5 pt cas identifié + 0,5 pt explication moindre privilège</p>
+    </div>
+  )}
+</section>
+
+<!-- ═══ EXERCICE 2 ════════════════════════════════════════════ -->
+<section class="card">
+  <h2>
+    Exercice 2 – Boucles et répétitions
+    <span class="badge badge-new" style="font-size:.75rem">5 points</span>
+  </h2>
+
+  <div class="def-block" style="margin-bottom:16px">
+    L'administrateur réseau souhaite automatiser la surveillance de 5 serveurs (IPs :
+    192.168.1.1 à 192.168.1.5). Un ping Python retourne <code>True</code> si le serveur
+    répond, <code>False</code> sinon. La fonction <code>ping(ip)</code> est supposée disponible.
+  </div>
+
+  <h4>Question 2.1 – Boucle for (2 pts)</h4>
+  <p>Écrivez une boucle <code>for</code> qui teste les 5 serveurs et affiche leur statut (✅ OK ou ❌ KO).</p>
+  {IS_PROF ? (
+    <div class="solution-content">
+      <pre>for i in range(1, 6):
+    ip = f"192.168.1.&#123;i&#125;"
+    if ping(ip):
+        print(f"✅ &#123;ip&#125; OK")
+    else:
+        print(f"❌ &#123;ip&#125; KO")</pre>
+      <p style="font-size:.85rem; color:var(--muted)">Barème 2.1 : 1 pt boucle correcte + 1 pt affichage et condition</p>
+    </div>
+  ) : (
+    <div style="border:1.5px dashed var(--line); border-radius:8px; min-height:80px; padding:12px; font-family:var(--mono); font-size:.88rem; color:var(--muted)">Écrivez votre code ici…</div>
+  )}
+
+  <h4 style="margin-top:16px">Question 2.2 – Boucle while + tentatives (2 pts)</h4>
+  <p>Le serveur 192.168.1.3 est instable. Écrivez une boucle <code>while</code> qui retente le ping jusqu'à 5 fois, s'arrête dès que le ping réussit (avec <code>break</code>), et affiche le nombre de tentatives effectuées.</p>
+  {IS_PROF ? (
+    <div class="solution-content">
+      <pre>ip = "192.168.1.3"
+max_tentatives = 5
+tentative = 0
+succes = False
+
+while tentative < max_tentatives:
+    tentative += 1
+    if ping(ip):
+        succes = True
+        print(f"✅ Ping réussi après &#123;tentative&#125; tentative(s)")
+        break
+
+if not succes:
+    print(f"❌ Serveur &#123;ip&#125; inaccessible après &#123;max_tentatives&#125; tentatives")</pre>
+      <p style="font-size:.85rem; color:var(--muted)">Barème 2.2 : 1 pt structure while + 0,5 pt break + 0,5 pt comptage</p>
+    </div>
+  ) : (
+    <div style="border:1.5px dashed var(--line); border-radius:8px; min-height:80px; padding:12px; font-family:var(--mono); font-size:.88rem; color:var(--muted)">Écrivez votre code ici…</div>
+  )}
+
+  <h4 style="margin-top:16px">Question 2.3 – range() (1 pt)</h4>
+  <p>Quelle est la différence entre <code>range(5)</code> et <code>range(1, 6)</code> ?
+  Dans quel cas utiliser l'un plutôt que l'autre pour numéroter les serveurs de 1 à 5 ?</p>
+  {IS_PROF && (
+    <div class="solution-content">
+      <p><code>range(5)</code> génère 0,1,2,3,4. <code>range(1,6)</code> génère 1,2,3,4,5.
+      Pour numéroter les serveurs de 1 à 5, on utilise <code>range(1, 6)</code> pour obtenir
+      directement les bons numéros sans décalage.</p>
+    </div>
+  )}
+</section>
+
+<!-- ═══ EXERCICE 3 ════════════════════════════════════════════ -->
+<section class="card">
+  <h2>
+    Exercice 3 – Tableaux et données
+    <span class="badge badge-new" style="font-size:.75rem">5 points</span>
+  </h2>
+
+  <div class="def-block" style="margin-bottom:16px">
+    On dispose d'une liste de logs pare-feu sous forme de dictionnaires :<br>
+    <code style="font-size:.82rem">logs = [{"{"}"ip":"10.0.0.9","port":22,"statut":"BLOQUÉ"{"}"}, {"{"}"ip":"192.168.1.5","port":80,"statut":"AUTORISÉ"{"}"}, ...]</code>
+  </div>
+
+  <h4>Question 3.1 – Accès et manipulation (2 pts)</h4>
+  <p>Avec <code>logs = [{"{"}"ip":"192.168.1.5","port":80,"statut":"AUTORISÉ"{"}"}, {"{"}"ip":"10.0.0.9","port":22,"statut":"BLOQUÉ{"}"}]</code> :</p>
+  <ol style="font-size:.93rem">
+    <li>Quelle instruction accède à l'IP du premier log ?</li>
+    <li>Comment ajouter un nouveau log <code>{"{"}"ip":"172.16.0.1","port":443,"statut":"AUTORISÉ"{"}"}</code> ?</li>
+  </ol>
+  {IS_PROF ? (
+    <div class="solution-content">
+      <p>1. <code>logs[0]["ip"]</code> → "192.168.1.5"</p>
+      <p>2. <code>logs.append({"{"}"ip":"172.16.0.1","port":443,"statut":"AUTORISÉ{"}"})</code></p>
+      <p style="font-size:.85rem; color:var(--muted)">Barème 3.1 : 1 pt par bonne réponse</p>
+    </div>
+  ) : (
+    <div style="border:1.5px dashed var(--line); border-radius:8px; min-height:60px; padding:12px; font-family:var(--mono); font-size:.88rem; color:var(--muted)">Répondez ici…</div>
+  )}
+
+  <h4 style="margin-top:16px">Question 3.2 – Filtrage (2 pts)</h4>
+  <p>Écrivez un script Python qui, à partir de la liste <code>logs</code>, affiche le nombre de tentatives bloquées et la liste des IPs bloquées (sans doublons).</p>
+  {IS_PROF ? (
+    <div class="solution-content">
+      <pre>bloques = [l for l in logs if l["statut"] == "BLOQUÉ"]
+print(f"Tentatives bloquées : &#123;len(bloques)&#125;")
+
+ips_bloquees = list(set(l["ip"] for l in bloques))
+print(f"IPs bloquées : &#123;ips_bloquees&#125;")</pre>
+      <p style="font-size:.85rem; color:var(--muted)">Barème 3.2 : 1 pt filtrage + 1 pt dédoublonnage (set)</p>
+    </div>
+  ) : (
+    <div style="border:1.5px dashed var(--line); border-radius:8px; min-height:80px; padding:12px; font-family:var(--mono); font-size:.88rem; color:var(--muted)">Écrivez votre code ici…</div>
+  )}
+
+  <h4 style="margin-top:16px">Question 3.3 – Définition (1 pt)</h4>
+  <p>Expliquez la différence entre une <strong>liste</strong> et un <strong>dictionnaire</strong> Python. Donnez un exemple d'usage adapté à chaque structure dans le contexte réseau.</p>
+  {IS_PROF && (
+    <div class="solution-content">
+      <p><strong>Liste</strong> : collection ordonnée, accès par indice. Ex : liste d'IPs <code>["192.168.1.1","192.168.1.2"]</code></p>
+      <p><strong>Dictionnaire</strong> : paires clé:valeur, accès par clé. Ex : fiche d'équipement <code>{"{"}"nom":"RTR","ip":"192.168.1.1"{"}"}</code></p>
+    </div>
+  )}
+</section>
+
+<!-- ═══ EXERCICE 4 ════════════════════════════════════════════ -->
+<section class="card">
+  <h2>
+    Exercice 4 – Réseaux et décision
+    <span class="badge badge-new" style="font-size:.75rem">5 points</span>
+  </h2>
+
+  <h4>Question 4.1 – Adressage IP (1,5 pt)</h4>
+  <p>Pour le réseau 192.168.10.0/24 :</p>
+  <ol style="font-size:.93rem">
+    <li>Quel est le masque de sous-réseau ?</li>
+    <li>Quelle est l'adresse de broadcast ?</li>
+    <li>Combien d'hôtes peut-on connecter ?</li>
+  </ol>
+  {IS_PROF ? (
+    <div class="solution-content">
+      <p>1. Masque : <strong>255.255.255.0</strong></p>
+      <p>2. Broadcast : <strong>192.168.10.255</strong></p>
+      <p>3. Hôtes : <strong>254</strong> (256 − 2 réservées)</p>
+      <p style="font-size:.85rem; color:var(--muted)">Barème 4.1 : 0,5 pt par bonne réponse</p>
+    </div>
+  ) : (
+    <div style="border:1.5px dashed var(--line); border-radius:8px; min-height:60px; padding:12px; font-size:.9rem; color:var(--muted)">Répondez ici…</div>
+  )}
+
+  <h4 style="margin-top:16px">Question 4.2 – Protocoles (1 pt)</h4>
+  <p>Associez chaque protocole à sa description : <strong>HTTP · HTTPS · SSH · DNS</strong></p>
+  <table class="truth-table" style="max-width:500px; margin-bottom:12px">
+    <thead><tr><th>Description</th><th>Protocole</th><th>Port</th></tr></thead>
+    <tbody>
+      <tr><td>Web chiffré</td><td>{IS_PROF ? "HTTPS" : "…"}</td><td>{IS_PROF ? "443" : "…"}</td></tr>
+      <tr><td>Administration distante sécurisée</td><td>{IS_PROF ? "SSH" : "…"}</td><td>{IS_PROF ? "22" : "…"}</td></tr>
+      <tr><td>Résolution de noms</td><td>{IS_PROF ? "DNS" : "…"}</td><td>{IS_PROF ? "53" : "…"}</td></tr>
+      <tr><td>Web non chiffré</td><td>{IS_PROF ? "HTTP" : "…"}</td><td>{IS_PROF ? "80" : "…"}</td></tr>
+    </tbody>
+  </table>
+
+  <h4 style="margin-top:16px">Question 4.3 – Arbre de décision (2,5 pts)</h4>
+  <p>Rédigez en Python une fonction <code>filtrer_paquet(ip, port)</code> qui :</p>
+  <ul style="font-size:.93rem">
+    <li>Autorise si l'IP est interne (commence par "192.168.") ET le port est 80 ou 443</li>
+    <li>Autorise si l'IP est exactement "192.168.1.1" ET le port est 22 (admin SSH)</li>
+    <li>Bloque tout le reste</li>
+    <li>Retourne "AUTORISÉ" ou "BLOQUÉ"</li>
+  </ul>
+  {IS_PROF ? (
+    <div class="solution-content">
+      <pre>def filtrer_paquet(ip, port):
+    # Règle 1 : HTTP/HTTPS réseau interne
+    if ip.startswith("192.168.") and port in (80, 443):
+        return "AUTORISÉ"
+    # Règle 2 : SSH admin uniquement
+    elif ip == "192.168.1.1" and port == 22:
+        return "AUTORISÉ"
+    # Règle 3 : deny all
+    else:
+        return "BLOQUÉ"
+
+# Tests
+print(filtrer_paquet("192.168.1.5", 80))    # AUTORISÉ
+print(filtrer_paquet("192.168.1.1", 22))    # AUTORISÉ
+print(filtrer_paquet("192.168.1.5", 22))    # BLOQUÉ (pas admin)
+print(filtrer_paquet("8.8.8.8", 80))        # BLOQUÉ (IP externe)</pre>
+      <p style="font-size:.85rem; color:var(--muted)">Barème 4.3 : 1 pt règle 1 + 0,75 pt règle 2 + 0,5 pt deny all + 0,25 pt tests</p>
+    </div>
+  ) : (
+    <div style="border:1.5px dashed var(--line); border-radius:8px; min-height:100px; padding:12px; font-family:var(--mono); font-size:.88rem; color:var(--muted)">Écrivez votre code ici…</div>
+  )}
+</section>
+
+<!-- ─── Bouton impression ─────────────────────────────────────── -->
+<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap">
+  <button class="btn-qcm" onclick="window.print()">🖨️ Imprimer le devoir</button>
+</div>
+
+</Layout>

@@ -1,0 +1,26 @@
+# ── Netlify configuration ──────────────────────────────────────
+# Branche main  → site élève (aucune variable)
+# Branche prof  → site professeur (PUBLIC_PROF_MODE=1)
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# ── Contexte : branche prof ────────────────────────────────────
+[context.prof]
+  command = "npm run build"
+  publish = "dist"
+
+[context.prof.environment]
+  PUBLIC_PROF_MODE = "1"
+
+# ── Headers de sécurité ────────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

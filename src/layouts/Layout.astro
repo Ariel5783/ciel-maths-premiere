@@ -1,0 +1,169 @@
+---
+export interface Props {
+  title: string;
+  description?: string;
+  isProfMode?: boolean;
+  breadcrumb?: { label: string; href: string }[];
+  moduleId?: string;
+}
+const {
+  title,
+  description = "CIEL / Maths – Première – Supports progressifs et participatifs",
+  isProfMode = false,
+  breadcrumb = [],
+  moduleId = ""
+} = Astro.props;
+
+const modules = [
+  { id:"logique",   href:"/logique-et-conditions/",   label:"1. Logique",   icon:"🔀" },
+  { id:"boucles",   href:"/boucles-et-repetitions/",  label:"2. Boucles",   icon:"🔄" },
+  { id:"tableaux",  href:"/tableaux-et-donnees/",      label:"3. Tableaux",  icon:"📊" },
+  { id:"reseaux",   href:"/reseaux-et-decision/",      label:"4. Réseaux",   icon:"🌐" },
+];
+---
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title} | CIEL / Maths – Première</title>
+  <meta name="description" content={description}>
+  <meta name="robots" content={isProfMode ? "noindex,nofollow" : "index,follow"}>
+  <link rel="stylesheet" href="/styles/global.css">
+</head>
+<body>
+
+{isProfMode && (
+  <div class="mode-prof-banner">
+    🧑‍🏫 VERSION PROFESSEUR — CORRIGÉS VISIBLES — Ne pas partager aux élèves
+  </div>
+)}
+
+<header class="site-header">
+  <div class="header-inner">
+    <img src="/assets/img/logo-lasalle-st-nicolas.png"
+         alt="La Salle Saint-Nicolas"
+         class="logo-header"
+         onerror="this.style.display='none'">
+    <div class="header-text">
+      <div class="tags">
+        <span class="tag module">CIEL</span>
+        <span class="tag module">Maths</span>
+        <span class="tag module">Première</span>
+        {isProfMode
+          ? <span class="tag prof">PROFESSEUR</span>
+          : <span class="tag eleve">ÉLÈVE</span>
+        }
+      </div>
+      <h1 style="color:#fff; margin:0">{title}</h1>
+      {description && <p style="color:#94a3b8; margin:.15rem 0 6px; font-size:.82rem">{description}</p>}
+      <nav class="nav-modules" aria-label="Modules">
+        <a href="/" class={`nav-link ${moduleId==='' ? 'active' : ''}`}>🏠 Accueil</a>
+        {modules.map(m => (
+          <a href={m.href} class={`nav-link ${moduleId===m.id ? 'active' : ''}`}>
+            {m.icon} {m.label}
+          </a>
+        ))}
+        <a href="/evaluations/qcm-synthese/" class="nav-link">📝 QCM</a>
+        <a href="/evaluations/devoir-surveille/" class="nav-link">📋 DS</a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  {breadcrumb.length > 0 && (
+    <nav aria-label="Fil d'Ariane" style="font-size:.82rem; color:var(--muted); margin-bottom:14px; display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <a href="/" style="color:var(--muted)">Accueil</a>
+      {breadcrumb.map(b => (
+        <>
+          <span>›</span>
+          <a href={b.href} style="color:var(--muted)">{b.label}</a>
+        </>
+      ))}
+    </nav>
+  )}
+
+  <slot />
+</main>
+
+<footer class="site-footer">
+  <p>
+    © 2026 Éric MORMIN – Tous droits réservés<br>
+    Édité par <a href="https://www.ekmconseils.eu">EKM Conseils</a><br>
+    Ressource pédagogique – La Salle Saint-Nicolas, Issy-les-Moulineaux<br>
+    Bac Pro CIEL · BTS CIEL · BTS SIO
+  </p>
+</footer>
+
+<script is:inline>
+function gradeQuiz(formId, answers, explanations) {
+  const form = document.getElementById(formId);
+  if (!form) return;
+  let score = 0;
+  answers.forEach((correct, i) => {
+    const opts = form.querySelectorAll('.q' + i + ' .qcm-option');
+    const inputs = form.querySelectorAll('.q' + i + ' input[type=radio]');
+    let chosen = -1;
+    inputs.forEach(function(inp, j) { if (inp.checked) chosen = j; });
+    opts.forEach(function(o, j) {
+      o.classList.remove('correct','incorrect');
+      if (j === correct) o.classList.add('correct');
+      else if (j === chosen && chosen !== correct) o.classList.add('incorrect');
+    });
+    if (chosen === correct) score++;
+    const expl = form.querySelector('.q' + i + ' .qcm-explanation');
+    if (expl && explanations && explanations[i]) {
+      expl.textContent = explanations[i];
+      expl.classList.add('show');
+    }
+  });
+  const total = answers.length;
+  const pct = Math.round(score/total*100);
+  const bar  = form.querySelector('.qcm-score-fill');
+  const info = form.querySelector('.qcm-score-info');
+  if (bar)  bar.style.width = pct + '%';
+  if (info) info.textContent = score + ' / ' + total + ' (' + pct + '%)';
+  localStorage.setItem('qcm_' + formId, JSON.stringify({score:score, total:total, pct:pct}));
+  form.querySelectorAll('input[type=radio]').forEach(function(i){ i.disabled = true; });
+}
+
+function resetQuiz(formId) {
+  const form = document.getElementById(formId);
+  if (!form) return;
+  form.querySelectorAll('input[type=radio]').forEach(function(i){ i.checked = false; i.disabled = false; });
+  form.querySelectorAll('.qcm-option').forEach(function(o){ o.classList.remove('correct','incorrect'); });
+  form.querySelectorAll('.qcm-explanation').forEach(function(e){ e.classList.remove('show'); });
+  const bar  = form.querySelector('.qcm-score-fill');
+  const info = form.querySelector('.qcm-score-info');
+  if (bar)  bar.style.width = '0%';
+  if (info) info.textContent = '– / –';
+  localStorage.removeItem('qcm_' + formId);
+}
+
+function checkAnswer(el, isCorrect, feedbackOk, feedbackKo) {
+  const block = el.closest('.check-block');
+  if (!block || block.dataset.answered) return;
+  block.dataset.answered = '1';
+  block.querySelectorAll('.check-option').forEach(function(o) {
+    if (o === el) o.classList.add(isCorrect ? 'correct' : 'incorrect');
+    else if (o.dataset.correct === 'true') o.classList.add('revealed');
+  });
+  const fb = block.querySelector('.check-feedback');
+  if (fb) {
+    fb.textContent = isCorrect ? ('✅ ' + feedbackOk) : ('❌ ' + feedbackKo);
+    fb.classList.add('show', isCorrect ? 'ok' : 'ko');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.qcm-option').forEach(function(opt) {
+    opt.addEventListener('click', function() {
+      var radio = opt.querySelector('input[type=radio]');
+      if (radio && !radio.disabled) radio.checked = true;
+    });
+  });
+});
+</script>
+</body>
+</html>

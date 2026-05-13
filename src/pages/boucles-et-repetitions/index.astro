@@ -1,0 +1,581 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const IS_PROF = import.meta.env.PUBLIC_PROF_MODE === "1";
+const MID = "boucles";
+const answers = [1,0,2,1,0,1,0,1,2,0,1,0,2,1,0,1,0,2,1,0];
+const explanations = [
+  "for i in range(5) itère avec i = 0, 1, 2, 3, 4 → 5 fois.",
+  "Une boucle while continue TANT QUE la condition est vraie. Elle s'arrête quand condition = FAUX.",
+  "range(2, 10, 2) génère : 2, 4, 6, 8 (commence à 2, s'arrête avant 10, pas de 2).",
+  "Un ping automatique : on répète l'envoi de paquet à intervalle régulier → boucle.",
+  "Une boucle infinie ne s'arrête jamais si la condition reste toujours vraie (bug classique).",
+  "break interrompt immédiatement la boucle et sort de la structure.",
+  "continue passe à l'itération suivante sans exécuter le reste du corps.",
+  "for i in range(n) exécute n fois, i prenant les valeurs 0, 1, …, n-1.",
+  "len([10, 20, 30]) = 3 (trois éléments dans la liste).",
+  "Un scan de ports répète la tentative de connexion pour chaque port → boucle for sur une plage de ports.",
+  "while compteur > 0 tourne tant que compteur est positif. Si compteur = 0, la condition est fausse → arrêt.",
+  "La variable de boucle (compteur, i, n…) change à chaque itération pour faire progresser la boucle.",
+  "range(1, 6) génère : 1, 2, 3, 4, 5 (commence à 1, s'arrête AVANT 6).",
+  "Additionner tous les éléments d'une liste = parcours séquentiel → boucle for.",
+  "Une boucle imbriquée est une boucle à l'intérieur d'une autre boucle.",
+  "Après break, l'exécution continue à la première instruction après la boucle.",
+  "En Python, l'indentation (4 espaces) est obligatoire pour délimiter le corps de la boucle.",
+  "La complexité d'une double boucle imbriquée sur n éléments est O(n²).",
+  "Une surveillance réseau qui teste périodiquement la disponibilité = boucle while infinie avec sleep.",
+  "for…in…range est la boucle à utiliser quand on connaît à l'avance le nombre d'itérations.",
+];
+---
+<Layout
+  title="Module 2 – Boucles et répétitions"
+  description="Boucles for, while, break/continue, applications réseau et cybersécurité"
+  isProfMode={IS_PROF}
+  moduleId="boucles"
+  breadcrumb={[{ label:"Boucles et répétitions", href:"/boucles-et-repetitions/" }]}
+>
+
+<!-- ═══ SITUATION DÉCLENCHANTE ════════════════════════════════ -->
+<div class="card">
+  <div class="situation">
+    L'administrateur réseau doit surveiller la disponibilité de 50 serveurs du parc informatique
+    de l'établissement. Faire un ping manuel sur chacun prendrait des heures.
+    Comment automatiser cette tâche avec une boucle Python ?
+  </div>
+  <div class="objectifs">
+    Maîtriser les boucles <code>for</code> et <code>while</code> · Utiliser <code>range()</code>
+    · Contrôler les boucles avec <code>break</code> et <code>continue</code>
+    · Automatiser des tâches répétitives réseau
+  </div>
+</div>
+
+<!-- ═══ PROGRESSION ════════════════════════════════════════════ -->
+<div class="progress-steps">
+  <div class="progress-step current">1 – Boucle for</div>
+  <div class="progress-step">2 – Boucle while</div>
+  <div class="progress-step">3 – break / continue</div>
+  <div class="progress-step">4 – Boucles imbriquées</div>
+  <div class="progress-step">5 – Application CIEL</div>
+</div>
+
+<!-- ═══ COURS PROGRESSIF ══════════════════════════════════════ -->
+<section class="card">
+  <h2>📖 Cours progressif</h2>
+  <div class="step-list">
+
+    <!-- ── Étape 1 : for ──────────────────────────────────── -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">🔁 Boucle <code>for</code> – Répéter un nombre connu de fois</div>
+
+        <div class="def-block">
+          <strong>Boucle for :</strong> répète un bloc d'instructions pour chaque valeur
+          d'une séquence. Idéal quand le nombre d'itérations est <em>connu à l'avance</em>.
+        </div>
+
+        <h3>La fonction <code>range()</code></h3>
+        <div class="grid-3">
+          <div class="def-block" style="text-align:center; font-size:.88rem">
+            <code>range(n)</code><br>
+            0, 1, …, n−1<br>
+            <em>n valeurs</em>
+          </div>
+          <div class="def-block" style="background:var(--green-lt); border-color:var(--green); text-align:center; font-size:.88rem">
+            <code>range(a, b)</code><br>
+            a, a+1, …, b−1<br>
+            <em>b−a valeurs</em>
+          </div>
+          <div class="def-block" style="background:var(--purple-lt); border-color:var(--purple); text-align:center; font-size:.88rem">
+            <code>range(a, b, p)</code><br>
+            a, a+p, a+2p, …<br>
+            <em>pas de p</em>
+          </div>
+        </div>
+
+        <pre>serveurs = ["srv-01", "srv-02", "srv-03", "srv-04", "srv-05"]
+
+# Ping de tous les serveurs
+for serveur in serveurs:
+    print(f"Ping de &#123;serveur&#125;...")
+    # ping_reel(serveur)  # dans un vrai script réseau
+
+# Avec range() : scanner les ports 80 à 85
+for port in range(80, 86):
+    print(f"Test du port &#123;port&#125;")</pre>
+
+        <div class="retenir">
+          <code>range(a, b)</code> va de <code>a</code> <strong>inclus</strong> jusqu'à
+          <code>b</code> <strong>exclu</strong>. <code>range(80, 86)</code> donne
+          80, 81, 82, 83, 84, 85 — pas 86 !
+        </div>
+
+        <!-- Check -->
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q1</h4>
+          <p style="font-size:.9rem">Combien de fois s'exécute <code>for i in range(3, 8)</code> ?</p>
+          <div class="check-options">
+            <div class="check-option"
+                 onclick="checkAnswer(this, false, '5 fois ! range(3,8) = 3,4,5,6,7', 'Non — range(3,8) génère 3,4,5,6,7 → 5 valeurs.')">
+              3 fois
+            </div>
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this, true, '5 fois ! range(3,8) = 3,4,5,6,7 (b−a = 8−3 = 5)', '')">
+              5 fois
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this, false, '5 fois ! range(3,8) génère 3,4,5,6,7.', 'Non — 8 est exclu. On a 3,4,5,6,7 → 5 valeurs.')">
+              8 fois
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+
+        {IS_PROF && (
+          <div class="prof-note">
+            Activité de démarrage : demander aux élèves de "jouer au robot" — numéroter les serveurs
+            sur des post-its et simuler la boucle manuellement. Durée : 5 min. Puis coder.
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- ── Étape 2 : while ────────────────────────────────── -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">⏳ Boucle <code>while</code> – Répéter tant qu'une condition est vraie</div>
+
+        <div class="def-block">
+          <strong>Boucle while :</strong> répète le bloc <em>tant que</em> la condition
+          est VRAIE. À utiliser quand on ne sait pas à l'avance combien de fois on va répéter.
+        </div>
+
+        <div class="flowchart">
+          <span class="box-start">╔═══════════════╗</span><br>
+          <span class="box-start">║  INITIALISER  ║</span><br>
+          <span class="box-start">╚══════╤════════╝</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+          <span class="box-cond">╔══════╧══════════════╗</span><br>
+          <span class="box-cond">║  condition VRAIE ?  ║◄──────────┐</span><br>
+          <span class="box-cond">╚══════╤══════╤═══════╝</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+          &nbsp;OUI ↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ NON&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+          <span class="box-act">╔═════╧═══════╗</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+          <span class="box-act">║ Corps boucle║────────────────────┘</span><br>
+          <span class="box-act">╚═════════════╝</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="box-end">╔══════════╗</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="box-end">║   SUITE  ║</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="box-end">╚══════════╝</span>
+        </div>
+
+        <pre># Surveillance réseau : réessayer jusqu'à connexion réussie
+tentatives = 0
+MAX = 5
+connecte = False
+
+while not connecte and tentatives < MAX:
+    tentatives += 1
+    print(f"Tentative &#123;tentatives&#125;/5 de connexion au serveur...")
+    # connecte = tenter_connexion()  # simulé ici
+    if tentatives == 3:
+        connecte = True  # succès à la 3e tentative
+
+print(f"✅ Connecté après &#123;tentatives&#125; tentative(s)" if connecte else "❌ Connexion impossible")</pre>
+
+        <div class="erreur">
+          <strong>Boucle infinie !</strong> Si la condition reste toujours VRAIE et qu'aucune
+          instruction ne la modifie, la boucle ne s'arrête jamais → le programme "plante".
+          Toujours prévoir une <strong>condition de sortie</strong> (compteur, flag…).
+        </div>
+
+        <!-- Check -->
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q2</h4>
+          <p style="font-size:.9rem"><code>compteur = 3<br>while compteur > 0:<br>&nbsp;&nbsp;compteur -= 1</code><br>
+          Combien de fois s'exécute le corps de la boucle ?</p>
+          <div class="check-options">
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this, true, '3 fois ! compteur passe par 3,2,1 puis atteint 0 et la condition compteur>0 devient fausse.', '')">
+              3 fois
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this, false, '3 fois. compteur vaut 3, puis 2, puis 1, puis 0 → condition false → arrêt.', 'Non — on vérifie 3>0 (vrai), 2>0 (vrai), 1>0 (vrai), 0>0 (faux) → 3 exécutions.')">
+              4 fois
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Étape 3 : break / continue ─────────────────────── -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">🛑 <code>break</code> et <code>continue</code> – Contrôler la boucle</div>
+
+        <div class="grid-2">
+          <div class="def-block">
+            <strong><code>break</code></strong><br>
+            Interrompt <em>immédiatement</em> la boucle.
+            L'exécution reprend après le bloc de la boucle.
+          </div>
+          <div class="def-block" style="background:var(--amber-lt); border-color:var(--amber)">
+            <strong><code>continue</code></strong><br>
+            Saute le reste du corps de la boucle
+            et passe à l'<em>itération suivante</em>.
+          </div>
+        </div>
+
+        <pre># Scan de ports : arrêter dès qu'un port ouvert est trouvé
+ports_a_tester = [22, 80, 443, 8080, 3306]
+
+for port in ports_a_tester:
+    print(f"Test port &#123;port&#125;...")
+    if port == 80:
+        print(f"✅ Port &#123;port&#125; ouvert — arrêt du scan")
+        break  # on sort dès le premier port ouvert
+    print(f"   Port &#123;port&#125; fermé")
+
+# continue : ignorer les ports réservés
+print("\n--- Scan sans ports réservés ---")
+for port in range(1, 10):
+    if port < 3:          # ports 1 et 2 réservés
+        continue          # passer à l'itération suivante
+    print(f"Scan port &#123;port&#125;")</pre>
+
+        <div class="astuce">
+          Utilisez <code>break</code> pour la recherche (arrêter quand on a trouvé) et
+          <code>continue</code> pour le filtrage (ignorer certains cas sans sortir).
+        </div>
+
+        <!-- Check -->
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q3</h4>
+          <p style="font-size:.9rem">Que fait <code>continue</code> quand il est atteint ?</p>
+          <div class="check-options">
+            <div class="check-option"
+                 onclick="checkAnswer(this, false, 'continue saute à l\'itération suivante, break interrompt la boucle.', 'Non — break sort de la boucle. continue passe à l\'itération suivante.')">
+              Arrête définitivement la boucle
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this, false, 'continue ne sort pas de la boucle, il saute le reste du corps courant.', 'Non — continue saute à l\'itération suivante, il reste dans la boucle.')">
+              Sort de la boucle et continue le programme
+            </div>
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this, true, 'Correct ! continue saute le reste du corps de l\'itération courante et repart au début de la prochaine.', '')">
+              Passe à l'itération suivante sans exécuter le reste du corps
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Étape 4 : Imbriquées ───────────────────────────── -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">🔀 Boucles imbriquées – Parcours à deux dimensions</div>
+
+        <div class="def-block">
+          <strong>Boucle imbriquée :</strong> une boucle à l'intérieur d'une autre.
+          Pour chaque itération de la boucle externe, la boucle interne s'exécute
+          <em>complètement</em>. Attention : complexité O(n²) pour n éléments.
+        </div>
+
+        <pre># Audit d'un réseau : tester tous les hôtes sur tous les ports sensibles
+hotes = ["192.168.1.1", "192.168.1.2", "192.168.1.3"]
+ports_sensibles = [22, 80, 443]
+
+for hote in hotes:
+    print(f"\n=== Audit de &#123;hote&#125; ===")
+    for port in ports_sensibles:
+        # Dans un vrai script, on testerait la connexion
+        print(f"  → Port &#123;port&#125; : &#123;'ouvert' if port == 80 else 'fermé'&#125;")
+
+# Résultat : 3 hôtes × 3 ports = 9 tests au total</pre>
+
+        <div class="methode">
+          <strong>Règle d'indentation :</strong> chaque niveau de boucle ajoute 4 espaces.
+          Boucle externe : 4 espaces, corps de la boucle interne : 8 espaces.
+        </div>
+
+        <div class="activite">
+          <div class="activite-body">
+            <strong>En groupe :</strong> sans ordinateur, tracez un tableau 3×3 et simulez
+            l'exécution des boucles imbriquées ci-dessus à la main. Notez dans chaque case
+            le couple (hôte, port) testé. Combien d'opérations au total ?
+            {IS_PROF && (
+              <span style="display:block; margin-top:8px; color:var(--purple); font-weight:600">
+                ✏️ Prof : 9 opérations (3×3). Étendre à 50 hôtes × 65535 ports
+                montre l'importance de l'optimisation.
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Étape 5 : Application CIEL ─────────────────────── -->
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">🌐 Application CIEL – Script de surveillance réseau complet</div>
+
+        <pre>import time  # pour simuler l'attente
+
+def ping_serveur(ip):
+    """Simule un ping réseau (retourne True/False)"""
+    serveurs_ok = &#123;"192.168.1.1", "192.168.1.3", "192.168.1.5"&#125;
+    return ip in serveurs_ok
+
+# Liste des serveurs à surveiller
+serveurs = [f"192.168.1.&#123;i&#125;" for i in range(1, 6)]
+
+print("=== Rapport de surveillance réseau ===")
+ok_count = 0
+ko_liste = []
+
+for ip in serveurs:
+    disponible = ping_serveur(ip)
+    statut = "✅ OK" if disponible else "❌ HORS LIGNE"
+    print(f"  &#123;ip&#125; → &#123;statut&#125;")
+    if disponible:
+        ok_count += 1
+    else:
+        ko_liste.append(ip)
+
+print(f"\nRésumé : &#123;ok_count&#125;/&#123;len(serveurs)&#125; serveurs disponibles")
+if ko_liste:
+    print(f"⚠️  Serveurs hors ligne : &#123;', '.join(ko_liste)&#125;")</pre>
+
+        <div class="trace-ecrite">
+          <h3>📓 À retenir – Synthèse du module</h3>
+          <ul>
+            <li><strong>for i in range(n)</strong> : répète n fois, i va de 0 à n−1</li>
+            <li><strong>while condition</strong> : répète tant que la condition est VRAIE</li>
+            <li><strong>break</strong> : sort immédiatement de la boucle</li>
+            <li><strong>continue</strong> : passe à l'itération suivante</li>
+            <li>Boucles imbriquées : n×m itérations → complexité O(n×m)</li>
+            <li>Applications réseau : ping automatique, scan de ports, surveillance</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /step-list -->
+</section>
+
+<!-- ═══ EXERCICES ════════════════════════════════════════════ -->
+<section class="card">
+  <h2>✏️ Exercices</h2>
+
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-guidé">Guidé</span>
+      <div>
+        <div style="font-weight:700">Exo 1 – Afficher les multiples de 3 entre 1 et 30</div>
+        <div style="font-size:.84rem; color:var(--muted); margin-top:3px">Utiliser <code>range()</code> et l'opérateur modulo <code>%</code></div>
+      </div>
+    </div>
+    <div class="exercice-body">
+      <p>Écrivez une boucle qui affiche uniquement les multiples de 3 dans l'intervalle [1 ; 30].</p>
+      <details class="aide"><summary>Aide</summary>
+        <p style="padding:8px 0; font-size:.9rem"><code>n % 3 == 0</code> est vrai si n est un multiple de 3. Soit utiliser <code>range(3, 31, 3)</code>, soit filtrer avec <code>if</code>.</p>
+      </details>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre># Méthode 1 : range avec pas de 3
+for n in range(3, 31, 3):
+    print(n)
+
+# Méthode 2 : filtre avec modulo
+for n in range(1, 31):
+    if n % 3 == 0:
+        print(n)</pre>
+        </div>
+      ) : (
+        <details class="solution"><summary>Voir la solution</summary>
+          <div class="solution-content">
+            <pre>for n in range(3, 31, 3):
+    print(n)
+# Ou avec filtre : for n in range(1, 31): if n%3==0: print(n)</pre>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-auto">Autonome</span>
+      <div>
+        <div style="font-weight:700">Exo 2 – Scanner une plage d'adresses IP</div>
+        <div style="font-size:.84rem; color:var(--muted); margin-top:3px">Générer la liste 192.168.0.1 à 192.168.0.20 et simuler un ping</div>
+      </div>
+    </div>
+    <div class="exercice-body">
+      <p>Créez une boucle qui génère les IPs 192.168.0.1 à 192.168.0.20 et simule un ping
+         (affiche OK si le dernier octet est pair, KO sinon).</p>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre>for i in range(1, 21):
+    ip = f"192.168.0.&#123;i&#125;"
+    if i % 2 == 0:
+        print(f"&#123;ip&#125; → ✅ OK")
+    else:
+        print(f"&#123;ip&#125; → ❌ KO")</pre>
+        </div>
+      ) : (
+        <details class="solution"><summary>Voir la solution</summary>
+          <div class="solution-content">
+            <pre>for i in range(1, 21):
+    ip = f"192.168.0.&#123;i&#125;"
+    statut = "✅ OK" if i % 2 == 0 else "❌ KO"
+    print(f"&#123;ip&#125; → &#123;statut&#125;")</pre>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-challenge">⚡ Challenge</span>
+      <div>
+        <div style="font-weight:700">Exo 3 – Compteur de tentatives de connexion</div>
+        <div style="font-size:.84rem; color:var(--muted); margin-top:3px">Simuler un mécanisme anti-brute-force avec une boucle while</div>
+      </div>
+    </div>
+    <div class="exercice-body">
+      <p>Créez un système qui :</p>
+      <ul style="font-size:.93rem">
+        <li>Demande un mot de passe (le bon est "CIEL2026") avec <code>input()</code></li>
+        <li>Autorise 3 tentatives maximum</li>
+        <li>Bloque le compte après 3 échecs (<code>break</code>)</li>
+        <li>Affiche le nombre de tentatives restantes à chaque essai</li>
+      </ul>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre>MOT_DE_PASSE = "CIEL2026"
+MAX_TENTATIVES = 3
+tentatives = 0
+acces = False
+
+while tentatives < MAX_TENTATIVES:
+    tentatives += 1
+    restantes = MAX_TENTATIVES - tentatives
+    mdp = input(f"Mot de passe (&#123;restantes&#125; tentative(s) restante(s)) : ")
+    if mdp == MOT_DE_PASSE:
+        acces = True
+        print("✅ Accès accordé !")
+        break
+    else:
+        print(f"❌ Mot de passe incorrect.")
+
+if not acces:
+    print("🔒 Compte bloqué. Contactez l'administrateur.")</pre>
+        </div>
+      ) : (
+        <details class="solution"><summary>Voir la solution</summary>
+          <div class="solution-content">
+            <pre>MOT_DE_PASSE = "CIEL2026"
+MAX_TENTATIVES = 3
+tentatives = 0
+acces = False
+
+while tentatives < MAX_TENTATIVES:
+    tentatives += 1
+    mdp = input(f"Mot de passe (&#123;MAX_TENTATIVES-tentatives&#125; restante(s)) : ")
+    if mdp == MOT_DE_PASSE:
+        acces = True
+        print("✅ Accès accordé !")
+        break
+
+if not acces:
+    print("🔒 Compte bloqué.")</pre>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QCM ══════════════════════════════════════════════════ -->
+<section class="card">
+  <h2>📝 QCM – Évaluation formative (20 questions)</h2>
+  <form id={`qcm-${MID}`}>
+    <div class="qcm-score-bar"><div class="qcm-score-fill" style="width:0%"></div></div>
+    <p style="font-size:.88rem; color:var(--muted)">Score : <span class="qcm-score-info">– / –</span></p>
+    <div class="qcm-block">
+      {answers.map((_, i) => (
+        <div class={`qcm-question q${i}`}>
+          <p>Q{i+1}. {[
+            "for i in range(5) exécute la boucle :",
+            "Une boucle while s'exécute :",
+            "range(2, 10, 2) génère :",
+            "Dans un contexte réseau, un ping automatique toutes les 5 secondes utilise :",
+            "Une boucle infinie se produit quand :",
+            "break sert à :",
+            "continue sert à :",
+            "for i in range(n) donne à i les valeurs :",
+            "len([10, 20, 30]) vaut :",
+            "Un scan de ports sur une plage utilise naturellement :",
+            "while compteur > 0 s'arrête quand :",
+            "Dans une boucle, la variable de boucle :",
+            "range(1, 6) génère :",
+            "Additionner tous les éléments d'une liste nécessite :",
+            "Une boucle imbriquée est :",
+            "Après un break, l'exécution reprend :",
+            "En Python, le corps d'une boucle est délimité par :",
+            "Une double boucle imbriquée sur n éléments a une complexité :",
+            "Une surveillance réseau permanente utilise :",
+            "for…in…range est préféré quand :",
+          ][i]}</p>
+          <div class="qcm-options">
+            {[
+              ["3 fois","5 fois","4 fois","6 fois"],
+              ["Un nombre fixe de fois","Tant que la condition est vraie","Une seule fois","Pour chaque élément d'une liste"],
+              ["2, 4, 6, 8, 10","2, 4, 6, 8","0, 2, 4, 6, 8","2, 3, 4, 5, 6, 7, 8, 9"],
+              ["Une boucle for avec range()","Une instruction break","Une variable constante","Un opérateur ET"],
+              ["break est mal placé","La condition reste toujours vraie et rien ne la modifie","continue est utilisé","range() est vide"],
+              ["Passer à l'itération suivante","Interrompre immédiatement la boucle","Redémarrer la boucle depuis le début","Ignorer la condition"],
+              ["Interrompre la boucle définitivement","Répéter le corps deux fois","Passer à l'itération suivante sans finir le corps courant","Initialiser la variable de boucle"],
+              ["1, 2, …, n","0, 1, …, n−1","0, 1, …, n","1, 2, …, n−1"],
+              ["2","3","4","1"],
+              ["Une boucle for sur une plage de ports","Une instruction if","Une variable booléenne","Un opérateur NON"],
+              ["compteur vaut exactement 0","compteur devient inférieur ou égal à 0","compteur dépasse 100","on atteint un break"],
+              ["Ne change jamais de valeur","Change à chaque itération pour faire progresser la boucle","Est toujours égale à 0","Est une chaîne de caractères"],
+              ["1, 2, 3, 4, 5","1, 2, 3, 4, 5, 6","0, 1, 2, 3, 4, 5","1, 2, 3, 4"],
+              ["Une condition SI…ALORS","Une boucle for ou while","Un opérateur logique","Une variable booléenne"],
+              ["Une variable dans une condition","Une boucle à l'intérieur d'une autre boucle","Un opérateur break","Une fonction récursive"],
+              ["Au début de la boucle","À la première instruction après la boucle","Au break suivant","À la ligne du break"],
+              ["Des accolades {}","Des parenthèses ()","L'indentation (4 espaces)","Des crochets []"],
+              ["O(n)","O(n log n)","O(n²)","O(1)"],
+              ["Une boucle for avec range()","Une boucle while infinie avec pause périodique","Une seule instruction if","Une variable constante"],
+              ["On ne sait pas combien d'itérations faire","On connaît à l'avance le nombre d'itérations","La condition change dynamiquement","On veut sortir avec break"],
+            ][i].map((opt, j) => (
+              <label class="qcm-option">
+                <input type="radio" name={`q${i}-${MID}`} value={j}> {opt}
+              </label>
+            ))}
+            <div class="qcm-explanation">
+              {IS_PROF ? explanations[i] : ''}
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap">
+      <button type="button" class="btn-qcm btn-grade"
+        onclick={`gradeQuiz('qcm-${MID}', ${JSON.stringify(answers)}, ${IS_PROF ? JSON.stringify(explanations) : '[]'})`}>
+        ✅ Corriger
+      </button>
+      <button type="button" class="btn-qcm btn-secondary"
+        onclick={`resetQuiz('qcm-${MID}')`}>
+        🔄 Recommencer
+      </button>
+    </div>
+  </form>
+</section>
+
+</Layout>

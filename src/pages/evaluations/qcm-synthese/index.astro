@@ -1,0 +1,169 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+const IS_PROF = import.meta.env.PUBLIC_PROF_MODE === "1";
+const MID = "synthese";
+
+// 10 questions par module : Logique(0-9), Boucles(10-19), Tableaux(20-29), Réseaux(30-39)
+const answers = [
+  // Logique (10 questions)
+  0,2,1,0,1,2,0,1,0,2,
+  // Boucles (10 questions)
+  1,0,2,1,0,1,2,0,1,0,
+  // Tableaux (10 questions)
+  1,0,2,1,0,1,2,0,1,2,
+  // Réseaux (10 questions)
+  2,0,1,2,0,1,0,2,1,0,
+];
+const questions = [
+  // ── LOGIQUE ──
+  "Une proposition logique :",
+  "P=V, Q=F → P ET Q = :",
+  "P=F, Q=V → P OU Q = :",
+  "NON(NON(P)) avec P=VRAI donne :",
+  "La table de cas pour 2 propositions comporte :",
+  "L'expression (P ET Q) OU R est VRAIE quand :",
+  "En Python, AND correspond à :",
+  "Un pare-feu utilise des conditions logiques pour :",
+  "P=V, Q=F, R=V → (P ET Q) OU R = :",
+  "La table de vérité de P ET NON(Q) est VRAIE quand :",
+  // ── BOUCLES ──
+  "for i in range(4) exécute la boucle :",
+  "Une boucle while s'arrête quand :",
+  "range(1, 8, 2) génère :",
+  "break dans une boucle :",
+  "continue dans une boucle :",
+  "for i in range(n) : i prend les valeurs :",
+  "Deux boucles imbriquées sur n et m éléments font :",
+  "Une boucle infinie se produit si :",
+  "sorted([3,1,2]) renvoie :",
+  "Pour répéter une action un nombre inconnu de fois, on utilise :",
+  // ── TABLEAUX ──
+  "liste = [5,10,15,20]. liste[1] vaut :",
+  "len([1,2,3,4,5]) vaut :",
+  "Pour ajouter un élément en fin de liste :",
+  "liste[-2] sur [10,20,30,40] vaut :",
+  "Un dictionnaire Python :",
+  "Pour accéder à dico['marque'] :",
+  "Un tableau 2D se parcourt avec :",
+  "liste[2:5] extrait les éléments aux indices :",
+  "sorted() sur une liste :",
+  "Une liste de dictionnaires est utile pour :",
+  // ── RÉSEAUX ──
+  "192.168.0.0/16 est une plage :",
+  "Combien d'hôtes dans un /24 ?",
+  "Le protocole HTTPS utilise le port :",
+  "Dijkstra calcule :",
+  "ARP résout :",
+  "Un arbre de décision représente :",
+  "TCP garantit :",
+  "La latence mesure :",
+  "Un VLAN permet de :",
+  "L'algorithme glouton :",
+];
+const options = [
+  // Logique
+  [["A une valeur entre 0 et 100","A une valeur VRAI ou FAUX","Est toujours vraie","Est un nombre décimal"],
+   ["VRAI","FAUX","Indéterminé","Erreur"],
+   ["FAUX","VRAI","Indéterminé","Erreur"],
+   ["VRAI","FAUX","Indéterminé","Erreur"],
+   ["2","4","8","3"],
+   ["P=F et Q=F et R=F","P=V et Q=F","P=V et Q=V OU R=V","Seulement quand R=V"],
+   ["or","and","not","if"],
+   ["Attribuer des IPs","Analyser les paquets avec des règles IF/THEN","Chiffrer les données","Compresser le trafic"],
+   ["VRAI","FAUX","Indéterminé","Erreur"],
+   ["P=F et Q=F","P=V et Q=F","P=F et Q=V","P=V et Q=V"]],
+  // Boucles
+  [["3 fois","5 fois","4 fois","2 fois"],
+   ["Elle a tourné n fois","La condition devient FAUSSE","break est exécuté","continue est exécuté"],
+   ["1,2,3,4,5,6,7","2,4,6","1,3,5,7","0,2,4,6"],
+   ["Passe à l'itération suivante","Interrompt définitivement la boucle","Réinitialise le compteur","Ignore la condition"],
+   ["Interrompt définitivement la boucle","Réinitialise le compteur","Passe à l'itération suivante","Affiche un message"],
+   ["1 à n","0 à n","0 à n-1","1 à n-1"],
+   ["n+m itérations","n×m itérations","max(n,m) itérations","n² itérations"],
+   ["break est utilisé","La condition reste toujours vraie","continue est présent","range() est vide"],
+   ["[3,2,1]","[1,2,3]","[3,1,2]","Erreur"],
+   ["Une boucle for","Une boucle while","Un if","Un break"]],
+  // Tableaux
+  [["5","10","0","Erreur"],
+   ["4","5","6","3"],
+   ["liste.insert(0,x)","liste.add(x)","liste.append(x)","liste.push(x)"],
+   ["10","20","30","40"],
+   ["Est une liste ordonnée d'entiers","Stocke des paires clé:valeur","Est un tableau 2D","Est immuable"],
+   ["dico[1]","dico(\"marque\")","dico[\"marque\"]","dico.marque"],
+   ["Une seule boucle for","Une boucle while","Deux boucles imbriquées","Un dictionnaire"],
+   ["1,2","2,3,4","2,3","3,4,5"],
+   ["Trie la liste en place","Renvoie une copie triée sans modifier l'originale","Supprime les doublons","Renverse la liste"],
+   ["Stocker un seul entier","Représenter des données tabulaires (logs, inventaires)","Calculer des sommes","Faire des boucles"]],
+  // Réseaux
+  [["Publique","Privée RFC 1918","Réservée DNS","De broadcast"],
+   ["256","255","254","512"],
+   ["80","22","443","53"],
+   ["La table de routage complète","La bande passante","Le plus court chemin dans un graphe pondéré","Le nombre d'hôtes"],
+   ["Une IP en nom de domaine","Un port en protocole","Une IP en adresse MAC","Un nom en IP"],
+   ["Un type de liste","Des conditions imbriquées sous forme d'arbre","Un tableau 2D","Une boucle infinie"],
+   ["Une connexion plus rapide","Un chiffrement automatique","La livraison avec accusés de réception","L'attribution d'adresses IP"],
+   ["La bande passante","Le délai de transmission d'un paquet","La taille des paquets","Le nombre de routeurs"],
+   ["Optimiser la bande passante","Segmenter logiquement un réseau physique","Chiffrer les communications","Attribuer des IPs"],
+   ["Garantit l'optimum global","Fait le choix optimal local à chaque étape","Utilise la récursivité","Mémorise toutes les solutions"]],
+];
+---
+<Layout
+  title="QCM Synthèse – 40 questions"
+  description="Évaluation formative couvrant les 4 modules CIEL / Maths"
+  isProfMode={IS_PROF}
+  moduleId="qcm"
+  breadcrumb={[
+    { label:"Évaluations", href:"/evaluations/" },
+    { label:"QCM Synthèse", href:"/evaluations/qcm-synthese/" }
+  ]}
+>
+
+<div class="card" style="background:linear-gradient(135deg,var(--navy),#1e3a8a); color:#fff; border:none">
+  <h2 style="color:#fff; font-size:1.3rem; margin-bottom:6px">📝 QCM Synthèse – 40 questions</h2>
+  <p style="color:#94a3b8; margin:0; font-size:.9rem">
+    10 questions par module · Correction automatique · Score enregistré
+    {IS_PROF && " · Mode professeur : explications visibles après correction"}
+  </p>
+</div>
+
+<form id={`qcm-${MID}`}>
+  <div class="qcm-score-bar"><div class="qcm-score-fill" style="width:0%"></div></div>
+  <p style="font-size:.88rem; color:var(--muted)">Score : <span class="qcm-score-info">– / –</span></p>
+
+  {["🔀 Logique et conditions", "🔄 Boucles et répétitions", "📊 Tableaux et données", "🌐 Réseaux et décision"].map((titre, moduleIdx) => (
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="color:var(--blue); margin-bottom:14px">{titre}</h3>
+      <div class="qcm-block">
+        {[0,1,2,3,4,5,6,7,8,9].map(qi => {
+          const i = moduleIdx * 10 + qi;
+          return (
+            <div class={`qcm-question q${i}`}>
+              <p>Q{i+1}. {questions[i]}</p>
+              <div class="qcm-options">
+                {options[moduleIdx][qi].map((opt, j) => (
+                  <label class="qcm-option">
+                    <input type="radio" name={`q${i}-${MID}`} value={j}> {opt}
+                  </label>
+                ))}
+                <div class="qcm-explanation"></div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  ))}
+
+  <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap">
+    <button type="button" class="btn-qcm btn-grade"
+      onclick={`gradeQuiz('qcm-${MID}', ${JSON.stringify(answers)}, [])`}>
+      ✅ Corriger le QCM
+    </button>
+    <button type="button" class="btn-qcm btn-secondary"
+      onclick={`resetQuiz('qcm-${MID}')`}>
+      🔄 Recommencer
+    </button>
+  </div>
+</form>
+
+</Layout>

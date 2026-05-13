@@ -1,0 +1,525 @@
+---
+import Layout from '../../layouts/Layout.astro';
+const IS_PROF = import.meta.env.PUBLIC_PROF_MODE === "1";
+const MID = "tableaux";
+const answers = [1,0,2,1,0,1,2,0,1,0,1,2,0,1,0,2,1,0,1,2];
+const explanations = [
+  "Les listes Python commencent à l'indice 0. liste[0] donne le premier élément.",
+  "len([1,2,3]) renvoie 3 (nombre d'éléments dans la liste).",
+  "liste.append(x) ajoute x à la FIN de la liste. insert(0,x) l'ajoute au début.",
+  "liste[-1] renvoie le dernier élément (indice −1 = dernier, −2 = avant-dernier, etc.).",
+  "Pour modifier un élément : liste[i] = nouvelle_valeur. append() ajoute, il ne modifie pas.",
+  "liste[1:4] renvoie les éléments aux indices 1, 2, 3 (4 exclu). C'est le slicing.",
+  "sorted(liste) renvoie une nouvelle liste triée sans modifier l'originale.",
+  "Un dictionnaire Python stocke des paires clé:valeur. Accès par clé, pas par indice.",
+  "dico['clé'] renvoie la valeur associée à 'clé' dans le dictionnaire.",
+  "for cle in dico parcourt les CLÉS du dictionnaire (pas les valeurs).",
+  "min([5,2,8,1]) renvoie 1 (la valeur minimale de la liste).",
+  "Un tableau 2D (liste de listes) stocke des données en lignes et colonnes.",
+  "Pour parcourir toutes les lignes ET colonnes d'un tableau 2D, on utilise deux boucles imbriquées.",
+  "liste.remove(x) supprime la PREMIÈRE occurrence de la valeur x dans la liste.",
+  "Une liste peut contenir des éléments de types mixtes : [1, 'hello', True, 3.14].",
+  "sum([1,2,3,4]) = 10 (somme de tous les éléments).",
+  "dico.keys() renvoie toutes les clés ; dico.values() renvoie toutes les valeurs.",
+  "Les listes sont mutables : on peut modifier, ajouter, supprimer des éléments.",
+  "Une liste vide se crée avec [] ou list().",
+  "Pour un inventaire réseau (hôtes, ports, protocoles), une liste de dictionnaires est la structure la plus adaptée.",
+];
+---
+<Layout
+  title="Module 3 – Tableaux et données"
+  description="Listes Python, dictionnaires, tableaux 2D, traitement de données réseau"
+  isProfMode={IS_PROF}
+  moduleId="tableaux"
+  breadcrumb={[{ label:"Tableaux et données", href:"/tableaux-et-donnees/" }]}
+>
+
+<!-- ═══ SITUATION DÉCLENCHANTE ════════════════════════════════ -->
+<div class="card">
+  <div class="situation">
+    L'administrateur réseau doit analyser les journaux (logs) du pare-feu :
+    des centaines d'entrées contenant adresse IP, port, protocole et statut.
+    Comment stocker, filtrer et analyser ces données efficacement en Python ?
+  </div>
+  <div class="objectifs">
+    Créer et manipuler des listes Python · Utiliser les dictionnaires (clé:valeur) ·
+    Parcourir des tableaux 2D · Appliquer des filtres et tris sur des données réseau
+  </div>
+</div>
+
+<div class="progress-steps">
+  <div class="progress-step current">1 – Listes</div>
+  <div class="progress-step">2 – Opérations sur listes</div>
+  <div class="progress-step">3 – Dictionnaires</div>
+  <div class="progress-step">4 – Tableaux 2D</div>
+  <div class="progress-step">5 – Application CIEL</div>
+</div>
+
+<section class="card">
+  <h2>📖 Cours progressif</h2>
+  <div class="step-list">
+
+    <!-- ── Étape 1 : Listes ───────────────────────────────── -->
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">📋 Listes Python – Stocker plusieurs valeurs</div>
+
+        <div class="def-block">
+          <strong>Liste :</strong> structure de données ordonnée et modifiable qui contient
+          une séquence d'éléments. Les éléments sont numérotés à partir de <strong>0</strong>.
+        </div>
+
+        <pre># Créer une liste d'adresses IP surveillées
+ips_surveillees = ["192.168.1.1", "192.168.1.2", "10.0.0.1", "172.16.0.1"]
+
+# Accès par indice
+print(ips_surveillees[0])   # "192.168.1.1"  ← indice 0 = PREMIER
+print(ips_surveillees[-1])  # "172.16.0.1"   ← indice -1 = DERNIER
+print(len(ips_surveillees)) # 4              ← nombre d'éléments</pre>
+
+        <div class="erreur">
+          Les indices commencent à <strong>0</strong>, pas à 1. Le dernier élément est
+          à l'indice <code>len(liste) - 1</code>. Accéder à <code>liste[4]</code>
+          sur une liste de 4 éléments → <strong>IndexError</strong> !
+        </div>
+
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q1</h4>
+          <p style="font-size:.9rem"><code>ports = [22, 80, 443, 8080]</code><br>
+          Que renvoie <code>ports[2]</code> ?</p>
+          <div class="check-options">
+            <div class="check-option"
+                 onclick="checkAnswer(this,false,'443 ! Indice 0=22, 1=80, 2=443, 3=8080.','Non — l\'indice 0 est 22, l\'indice 1 est 80, l\'indice 2 est 443.')">
+              80
+            </div>
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this,true,'443 ! Indice 0=22, 1=80, 2=443, 3=8080.','')">
+              443
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this,false,'443 ! Les indices commencent à 0.','Non — 8080 est à l\'indice 3.')">
+              8080
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Étape 2 : Opérations ────────────────────────────── -->
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">🔧 Opérations sur les listes</div>
+
+        <pre># Ajouter des éléments
+logs = []
+logs.append("INFO: connexion 192.168.1.5")   # ajoute en FIN
+logs.append("WARN: échec auth 10.0.0.9")
+logs.insert(0, "DEBUG: démarrage système")   # ajoute au DÉBUT
+
+# Modifier
+logs[1] = "INFO: connexion établie"
+
+# Supprimer
+logs.pop()          # supprime le dernier élément
+logs.remove("INFO: connexion établie")  # supprime par valeur
+
+# Trier et rechercher
+ports = [443, 22, 80, 8080, 3306]
+print(sorted(ports))        # [22, 80, 443, 3306, 8080] ← nouvelle liste
+print(min(ports), max(ports))  # 22  8080
+
+# Slicing : extraire une sous-liste
+print(ports[1:4])           # [22, 80, 8080] ← indices 1, 2, 3</pre>
+
+        <div class="retenir">
+          <code>sorted()</code> renvoie une <em>nouvelle</em> liste triée sans modifier l'originale.
+          <code>liste.sort()</code> trie <em>en place</em> (modifie la liste directement).
+        </div>
+
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q2</h4>
+          <p style="font-size:.9rem"><code>data = [10, 20, 30, 40, 50]<br>print(data[2:4])</code><br>Que s'affiche-t-il ?</p>
+          <div class="check-options">
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this,true,'[30, 40] — indices 2 et 3 (4 exclu).','')">
+              [30, 40]
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this,false,'[30, 40] — le slicing [2:4] prend les indices 2 et 3.','Non — 4 est exclu dans le slicing. [2:4] → indices 2,3 → [30,40].')">
+              [30, 40, 50]
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this,false,'[30, 40] — le premier indice du slicing est inclus.','Non — [2:4] commence à l\'indice 2 (valeur 30).')">
+              [20, 30]
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+
+        {IS_PROF && (
+          <div class="prof-note">
+            Faire construire la liste en live avec les données de la classe : liste des prénoms,
+            des numéros de PC du labo. Pratiquer append, insert, pop, slicing en 10 min.
+          </div>
+        )}
+      </div>
+    </div>
+
+    <!-- ── Étape 3 : Dictionnaires ────────────────────────── -->
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">🗂️ Dictionnaires – Associer une clé à une valeur</div>
+
+        <div class="def-block">
+          <strong>Dictionnaire :</strong> structure de données stockant des paires
+          <code>clé : valeur</code>. Accès instantané par clé (pas par indice).
+          En Python : accolades <code>{"{}"}</code>.
+        </div>
+
+        <pre># Fiche d'un équipement réseau
+switch = &#123;
+    "nom":       "SW-SALLE-INFO-01",
+    "ip":        "192.168.1.254",
+    "ports":     48,
+    "vlan_ids":  [10, 20, 30, 100],
+    "actif":     True
+&#125;
+
+# Accès par clé
+print(switch["ip"])       # "192.168.1.254"
+print(switch["ports"])    # 48
+
+# Modifier / Ajouter
+switch["firmware"] = "v15.2.3"   # nouvelle clé
+switch["ports"] = 52             # modification
+
+# Parcourir
+for cle, valeur in switch.items():
+    print(f"  &#123;cle&#125;: &#123;valeur&#125;")
+
+# Vérifier l'existence d'une clé
+if "vlan_ids" in switch:
+    print(f"VLANs configurés : &#123;switch['vlan_ids']&#125;")</pre>
+
+        <div class="astuce">
+          Pour éviter une KeyError, utilisez <code>switch.get("cle", "défaut")</code>
+          qui renvoie "défaut" si la clé n'existe pas, sans planter.
+        </div>
+
+        <div class="check-block">
+          <h4>🧠 Vérifiez votre compréhension — Q3</h4>
+          <p style="font-size:.9rem"><code>equipement = &#123;"type": "routeur", "marque": "Cisco"&#125;</code><br>
+          Comment accède-t-on à la marque ?</p>
+          <div class="check-options">
+            <div class="check-option"
+                 onclick="checkAnswer(this,false,'equipement[\"marque\"] — les dicos utilisent des clés, pas des indices.','Non — les dictionnaires s\'accèdent par clé : equipement[\"marque\"].')">
+              equipement[1]
+            </div>
+            <div class="check-option" data-correct="true"
+                 onclick="checkAnswer(this,true,'Correct ! equipement[\"marque\"] renvoie \"Cisco\".','')">
+              equipement["marque"]
+            </div>
+            <div class="check-option"
+                 onclick="checkAnswer(this,false,'equipement[\"marque\"] — pas de parenthèses.','Non — accès par clé avec crochets : equipement[\"marque\"].')">
+              equipement.marque()
+            </div>
+          </div>
+          <div class="check-feedback"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Étape 4 : Tableaux 2D ──────────────────────────── -->
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">📊 Tableaux 2D – Listes de listes</div>
+
+        <div class="def-block">
+          <strong>Tableau 2D :</strong> liste de listes. Chaque sous-liste est une ligne.
+          Accès par deux indices : <code>tableau[ligne][colonne]</code>.
+        </div>
+
+        <pre># Matrice de connectivité réseau (1 = connecté, 0 = non connecté)
+# Lignes/colonnes : SW1, SW2, SW3, RTR1
+connectivite = [
+    #  SW1  SW2  SW3  RTR1
+    [   0,   1,   0,   1  ],  # SW1
+    [   1,   0,   1,   0  ],  # SW2
+    [   0,   1,   0,   1  ],  # SW3
+    [   1,   0,   1,   0  ],  # RTR1
+]
+
+# Accès : SW2 est-il connecté à SW3 ?
+print(connectivite[1][2])   # 1 → oui
+
+# Parcourir toutes les connexions
+equipements = ["SW1", "SW2", "SW3", "RTR1"]
+for i in range(len(connectivite)):
+    for j in range(len(connectivite[i])):
+        if connectivite[i][j] == 1:
+            print(f"&#123;equipements[i]&#125; ↔ &#123;equipements[j]&#125;")</pre>
+
+        <div class="methode">
+          Indice <code>[ligne]</code> d'abord, <code>[colonne]</code> ensuite.
+          Pour un tableau n×m : n listes, chacune de m éléments. Total : n×m valeurs.
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Étape 5 : Application CIEL ─────────────────────── -->
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">🌐 Application CIEL – Analyse de logs pare-feu</div>
+
+        <pre># Journal de bord du pare-feu : liste de dictionnaires
+logs_parefeu = [
+    &#123;"ip": "192.168.1.5",  "port": 80,   "protocole": "HTTP",  "statut": "AUTORISÉ"&#125;,
+    &#123;"ip": "10.0.0.9",     "port": 22,   "protocole": "SSH",   "statut": "BLOQUÉ"&#125;,
+    &#123;"ip": "192.168.1.10", "port": 443,  "protocole": "HTTPS", "statut": "AUTORISÉ"&#125;,
+    &#123;"ip": "8.8.8.8",      "port": 53,   "protocole": "DNS",   "statut": "BLOQUÉ"&#125;,
+    &#123;"ip": "192.168.1.3",  "port": 3306, "protocole": "MySQL", "statut": "BLOQUÉ"&#125;,
+]
+
+# Analyse : compter les tentatives bloquées
+bloques = [log for log in logs_parefeu if log["statut"] == "BLOQUÉ"]
+print(f"Tentatives bloquées : &#123;len(bloques)&#125;/&#123;len(logs_parefeu)&#125;")
+
+# IPs suspectes (bloquées)
+ips_suspectes = [log["ip"] for log in bloques]
+print(f"IPs : &#123;', '.join(set(ips_suspectes))&#125;")
+
+# Protocoles les plus utilisés
+from collections import Counter
+protos = Counter(log["protocole"] for log in logs_parefeu)
+print(f"Protocoles : &#123;dict(protos)&#125;")</pre>
+
+        <div class="trace-ecrite">
+          <h3>📓 À retenir – Synthèse du module</h3>
+          <ul>
+            <li><strong>Liste</strong> : <code>[a, b, c]</code> — indices à partir de 0, modifiable</li>
+            <li><strong>append / insert / pop / remove</strong> pour modifier une liste</li>
+            <li><strong>Dictionnaire</strong> : <code>{"{"}"clé": valeur{"}"}</code> — accès par clé</li>
+            <li><strong>Tableau 2D</strong> : liste de listes — accès par <code>[ligne][colonne]</code></li>
+            <li><strong>Liste de dictionnaires</strong> : structure idéale pour des logs, inventaires, données tabulaires</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ EXERCICES ════════════════════════════════════════════ -->
+<section class="card">
+  <h2>✏️ Exercices</h2>
+
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-guidé">Guidé</span>
+      <div>
+        <div style="font-weight:700">Exo 1 – Manipuler une liste de ports ouverts</div>
+      </div>
+    </div>
+    <div class="exercice-body">
+      <p>À partir de <code>ports = [80, 443, 22, 21, 8080, 3306]</code> :</p>
+      <ol style="font-size:.93rem">
+        <li>Afficher le nombre de ports</li>
+        <li>Ajouter le port 25 (SMTP)</li>
+        <li>Supprimer le port 21 (FTP dangereux)</li>
+        <li>Trier et afficher la liste finale</li>
+      </ol>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre>ports = [80, 443, 22, 21, 8080, 3306]
+print(len(ports))       # 6
+ports.append(25)
+ports.remove(21)
+print(sorted(ports))    # [22, 25, 80, 443, 3306, 8080]</pre>
+        </div>
+      ) : (
+        <details class="solution"><summary>Voir la solution</summary>
+          <div class="solution-content">
+            <pre>ports = [80, 443, 22, 21, 8080, 3306]
+print(len(ports))
+ports.append(25)
+ports.remove(21)
+print(sorted(ports))</pre>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-auto">Autonome</span>
+      <div>
+        <div style="font-weight:700">Exo 2 – Inventaire d'équipements réseau</div>
+      </div>
+    </div>
+    <div class="exercice-body">
+      <p>Créez une liste de 3 dictionnaires représentant des équipements réseau
+         (champs : <code>nom</code>, <code>ip</code>, <code>type</code>, <code>actif</code>).
+         Affichez ensuite uniquement les équipements actifs.</p>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre>inventaire = [
+    &#123;"nom": "RTR-01",  "ip": "192.168.1.1",   "type": "routeur",  "actif": True&#125;,
+    &#123;"nom": "SW-01",   "ip": "192.168.1.254", "type": "switch",   "actif": True&#125;,
+    &#123;"nom": "AP-01",   "ip": "192.168.1.100", "type": "wifi",     "actif": False&#125;,
+]
+
+actifs = [eq for eq in inventaire if eq["actif"]]
+for eq in actifs:
+    print(f"&#123;eq['nom']&#125; (&#123;eq['ip']&#125;) – &#123;eq['type']&#125;")</pre>
+        </div>
+      ) : (
+        <details class="solution"><summary>Voir la solution</summary>
+          <div class="solution-content">
+            <pre>inventaire = [
+    &#123;"nom": "RTR-01", "ip": "192.168.1.1",   "type": "routeur", "actif": True&#125;,
+    &#123;"nom": "SW-01",  "ip": "192.168.1.254", "type": "switch",  "actif": True&#125;,
+    &#123;"nom": "AP-01",  "ip": "192.168.1.100", "type": "wifi",    "actif": False&#125;,
+]
+actifs = [eq for eq in inventaire if eq["actif"]]
+for eq in actifs:
+    print(f"&#123;eq['nom']&#125; (&#123;eq['ip']&#125;)")</pre>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+
+  <div class="exercice">
+    <div class="exercice-header">
+      <span class="badge badge-challenge">⚡ Challenge</span>
+      <div>
+        <div style="font-weight:700">Exo 3 – Analyse de logs pare-feu</div>
+      </div>
+    </div>
+    <div class="exercice-body">
+      <p>Donnée : une liste de 10 logs (dictionnaires). Écrivez un script qui :</p>
+      <ul style="font-size:.93rem">
+        <li>Compte le nombre d'entrées BLOQUÉES vs AUTORISÉES</li>
+        <li>Liste les IPs uniques bloquées</li>
+        <li>Identifie le protocole le plus souvent bloqué</li>
+      </ul>
+      {IS_PROF ? (
+        <div class="solution-content" style="margin-top:12px">
+          <pre>logs = [
+    &#123;"ip":"10.0.0.9",    "proto":"SSH",  "statut":"BLOQUÉ"&#125;,
+    &#123;"ip":"192.168.1.5", "proto":"HTTP", "statut":"AUTORISÉ"&#125;,
+    &#123;"ip":"10.0.0.9",    "proto":"SSH",  "statut":"BLOQUÉ"&#125;,
+    &#123;"ip":"8.8.8.8",     "proto":"DNS",  "statut":"BLOQUÉ"&#125;,
+    &#123;"ip":"192.168.1.2", "proto":"HTTPS","statut":"AUTORISÉ"&#125;,
+]
+
+bloques   = [l for l in logs if l["statut"]=="BLOQUÉ"]
+autorises = [l for l in logs if l["statut"]=="AUTORISÉ"]
+print(f"Bloqués: &#123;len(bloques)&#125;, Autorisés: &#123;len(autorises)&#125;")
+
+ips_bloquees = set(l["ip"] for l in bloques)
+print(f"IPs bloquées: &#123;ips_bloquees&#125;")
+
+from collections import Counter
+protos_bloques = Counter(l["proto"] for l in bloques)
+print(f"Proto le + bloqué: &#123;protos_bloques.most_common(1)[0][0]&#125;")</pre>
+        </div>
+      ) : (
+        <details class="solution"><summary>Voir la solution</summary>
+          <div class="solution-content">
+            <pre>bloques = [l for l in logs if l["statut"]=="BLOQUÉ"]
+ips_bloquees = set(l["ip"] for l in bloques)
+from collections import Counter
+protos = Counter(l["proto"] for l in bloques)
+print(protos.most_common(1)[0][0])</pre>
+          </div>
+        </details>
+      )}
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QCM ══════════════════════════════════════════════════ -->
+<section class="card">
+  <h2>📝 QCM – Évaluation formative (20 questions)</h2>
+  <form id={`qcm-${MID}`}>
+    <div class="qcm-score-bar"><div class="qcm-score-fill" style="width:0%"></div></div>
+    <p style="font-size:.88rem; color:var(--muted)">Score : <span class="qcm-score-info">– / –</span></p>
+    <div class="qcm-block">
+      {answers.map((_, i) => (
+        <div class={`qcm-question q${i}`}>
+          <p>Q{i+1}. {[
+            "liste = [10,20,30,40]. liste[0] vaut :",
+            "len([1,2,3]) renvoie :",
+            "liste.append(x) ajoute x :",
+            "liste[-1] renvoie :",
+            "Pour modifier liste[2] à 99, on écrit :",
+            "liste[1:4] sur [0,10,20,30,40] renvoie :",
+            "sorted(liste) :",
+            "Un dictionnaire Python est :",
+            "dico['clé'] renvoie :",
+            "for cle in dico parcourt :",
+            "min([5,2,8,1]) vaut :",
+            "Un tableau 2D en Python est :",
+            "Pour parcourir un tableau 2D, on utilise :",
+            "liste.remove(x) :",
+            "Une liste peut contenir :",
+            "sum([1,2,3,4]) vaut :",
+            "dico.keys() renvoie :",
+            "Les listes Python sont :",
+            "Une liste vide se crée avec :",
+            "Pour un inventaire réseau, la structure la plus adaptée est :",
+          ][i]}</p>
+          <div class="qcm-options">
+            {[
+              ["0","10","1","Erreur"],
+              ["2","3","4","1"],
+              ["Au début","À l'indice 1","À la fin","Remplace le dernier"],
+              ["Premier élément","Avant-dernier élément","Dernier élément","Déclenche une erreur"],
+              ["liste.add(2, 99)","liste[2] = 99","liste.insert(99)","liste.append(2, 99)"],
+              ["[0,10,20,30]","[10,20,30]","[10,20,30,40]","[20,30,40]"],
+              ["Trie la liste en place","Renvoie une nouvelle liste triée","Supprime les doublons","Renverse la liste"],
+              ["Une liste ordonnée","Une structure clé:valeur","Un tableau 2D","Un type immuable"],
+              ["L'indice de 'clé'","La valeur associée à 'clé'","Le type de 'clé'","Le nombre de clés"],
+              ["Les valeurs","Les indices","Les clés","Les paires clé:valeur"],
+              ["2","1","5","8"],
+              ["Un type spécial de variable","Une liste contenant d'autres listes","Un dictionnaire de dictionnaires","Un tableau numpy"],
+              ["Une boucle for et un if","Une seule boucle for","Deux boucles for imbriquées","Un while et un for"],
+              ["Supprime tous les éléments de valeur x","Supprime la première occurrence de x","Supprime le dernier élément","Supprime l'élément à l'indice x"],
+              ["Uniquement des nombres","Uniquement des chaînes","Des éléments de types mixtes","Uniquement des booléens"],
+              ["4","6","10","100"],
+              ["Toutes les valeurs","Toutes les clés","Les paires","La longueur"],
+              ["Immuables (non modifiables)","Mutables (modifiables)","Fixes en taille","Toujours triées"],
+              ["list() ou []","{}","()","<>"],
+              ["Une liste simple","Un tuple","Une liste de dictionnaires","Un tableau 2D de nombres"],
+            ][i].map((opt, j) => (
+              <label class="qcm-option">
+                <input type="radio" name={`q${i}-${MID}`} value={j}> {opt}
+              </label>
+            ))}
+            <div class="qcm-explanation">{IS_PROF ? explanations[i] : ''}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap">
+      <button type="button" class="btn-qcm btn-grade"
+        onclick={`gradeQuiz('qcm-${MID}', ${JSON.stringify(answers)}, ${IS_PROF ? JSON.stringify(explanations) : '[]'})`}>
+        ✅ Corriger
+      </button>
+      <button type="button" class="btn-qcm btn-secondary"
+        onclick={`resetQuiz('qcm-${MID}')`}>
+        🔄 Recommencer
+      </button>
+    </div>
+  </form>
+</section>
+
+</Layout>
